@@ -77,6 +77,8 @@ export default function CourseFormScreen({ navigation, route }: Props) {
   const [values, setValues] = useState<CourseFormValues>(EMPTY);
   const [learnText, setLearnText] = useState('');
   const [learnDirty, setLearnDirty] = useState(false);
+  const [descText, setDescText] = useState('');
+  const [descDirty, setDescDirty] = useState(false);
   const [hasSchedule, setHasSchedule] = useState(false);
   const [price, setPrice] = useState('0');
   const [discount, setDiscount] = useState('0');
@@ -93,6 +95,7 @@ export default function CourseFormScreen({ navigation, route }: Props) {
       const data = await courseManageApi.getCourseForm(courseId);
       setValues(data);
       setLearnText(htmlToText(data.whatYouWillLearn));
+      setDescText(htmlToText(data.description));
       setHasSchedule(!!(data.startDate || data.endDate));
       setPrice(String(data.price));
       setDiscount(String(data.discountPrice));
@@ -175,7 +178,7 @@ export default function CourseFormScreen({ navigation, route }: Props) {
       ...values,
       name: values.name.trim(),
       shortDescription: values.shortDescription.trim(),
-      description: values.description.trim(),
+      description: descDirty ? textToHtml(descText) : values.description,
       whatYouWillLearn: learnHtml,
       price: values.isFree ? 0 : priceValue,
       discountPrice: values.isFree ? 0 : discountValue,
@@ -237,8 +240,11 @@ export default function CourseFormScreen({ navigation, route }: Props) {
           />
           <Input
             label={t('courseManage.fields.description')}
-            value={values.description}
-            onChangeText={(v) => set('description', v)}
+            value={descText}
+            onChangeText={(v) => {
+              setDescText(v);
+              setDescDirty(true);
+            }}
             multiline
           />
           <Input

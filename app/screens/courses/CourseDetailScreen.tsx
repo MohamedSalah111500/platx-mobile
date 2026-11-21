@@ -40,6 +40,7 @@ import { useSound } from '../../hooks/useSound';
 import { ErrorRetry } from '../../components/ui/ErrorRetry';
 import { PartPurchaseSheet, type PartPurchase } from '../../components/course/PartPurchaseSheet';
 import { formatAmount } from '../../utils/price';
+import { htmlToText } from '../../utils/richText';
 import { useContentWidth } from '../../utils/responsive';
 
 import { appDateLocale } from '../../utils/dateLocale';
@@ -246,7 +247,7 @@ export default function CourseDetailScreen({ navigation, route }: Props) {
   const handleShare = async () => {
     if (!course) return;
     const title = course.title || course.name || '';
-    const desc = course.description ? `\n${course.description.substring(0, 120)}...` : '';
+    const desc = course.description ? `\n${htmlToText(course.description).substring(0, 120)}...` : '';
     const shareUrl = domain
       ? `https://platx.net/${domain}/pages/online-courses/${courseId}/details`
       : `https://platx.net/pages/online-courses/${courseId}/details`;
@@ -532,7 +533,7 @@ export default function CourseDetailScreen({ navigation, route }: Props) {
           )}
 
           {course.description ? (
-            <Text style={[styles.description, { color: theme.colors.textSecondary }]}>{course.description}</Text>
+            <Text style={[styles.description, { color: theme.colors.textSecondary }]}>{htmlToText(course.description)}</Text>
           ) : null}
         </View>
 

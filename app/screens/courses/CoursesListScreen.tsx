@@ -28,6 +28,7 @@ import { resolveCourseAvailability } from '../../utils/courseAvailability';
 import { CourseAvailabilityBadge } from '../../components/course/CourseAvailabilityBadge';
 import { getFullImageUrl } from '../../utils/imageUrl';
 import { formatPrice } from '../../utils/price';
+import { htmlToText } from '../../utils/richText';
 import { useDisplayFormat } from '../../hooks/useDisplayFormat';
 import { MediaCard } from '../../components/ui/MediaCard';
 import { RowCard } from '../../components/ui/RowCard';
@@ -205,7 +206,7 @@ export default function CoursesListScreen({ navigation, route }: Props) {
 
   const handleShare = async (course: Course) => {
     const title = course.title || course.name || '';
-    const desc = course.description ? `\n${course.description.substring(0, 100)}...` : '';
+    const desc = course.description ? `\n${htmlToText(course.description).substring(0, 100)}...` : '';
     try {
       await Share.share({
         message: `${title}${desc}\n\n${domain ? `https://platx.net/${domain}/pages/online-courses/${course.id}/details` : `https://platx.net/pages/online-courses/${course.id}/details`}`,
