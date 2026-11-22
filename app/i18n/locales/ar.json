@@ -1806,7 +1806,8 @@
       "PlatformWallet": "رصيد المنصة",
       "CourseCode": "كود الكورس",
       "Other": "أخرى",
-      "PointsCard": "كارت نقاط"
+      "PointsCard": "كارت نقاط",
+      "Online": "دفع إلكتروني"
     },
     "items": {
       "Course": "كورس",

@@ -19,6 +19,7 @@ export enum LedgerPaymentMethod {
   CourseCode = 5,
   Other = 6,
   PointsCard = 7,
+  Online = 8,
 }
 
 export enum SaleItemKind {

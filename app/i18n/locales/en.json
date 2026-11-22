@@ -1786,7 +1786,8 @@
       "PlatformWallet": "Platform wallet",
       "CourseCode": "Course code",
       "Other": "Other",
-      "PointsCard": "Points card"
+      "PointsCard": "Points card",
+      "Online": "Online payment"
     },
     "items": {
       "Course": "Course",
