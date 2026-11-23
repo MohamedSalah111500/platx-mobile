@@ -4,6 +4,12 @@ import { API_CONFIG, STORAGE_KEYS, API_TIMEOUT } from '@config/index';
 import { getDeviceHeaders } from '../storage/device.identity';
 import i18n from '../../i18n/i18n.config';
 
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    silent?: boolean;
+  }
+}
+
 // Create axios instance
 export const apiClient: AxiosInstance = axios.create({
   baseURL: API_CONFIG.BASE_URL,
@@ -80,6 +86,11 @@ apiClient.interceptors.response.use(
   },
   async (error: AxiosError<{ message?: string; errors?: Record<string, string[]> }>) => {
     const status = error.response?.status;
+
+    if (error.config?.silent) {
+      return Promise.reject({ ...error, status });
+    }
+
     const url = error.config?.url || 'unknown';
     // A request that never reached the server has no server message; show the
     // localized network error instead of axios' English text.

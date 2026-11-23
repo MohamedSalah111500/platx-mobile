@@ -31,8 +31,11 @@ export const homeworkApi = {
     return data;
   },
 
-  saveSubmission: async (payload: SubmitHomeworkPayload): Promise<void> => {
-    await apiClient.post(HOMEWORK_URLS.SAVE_SUBMISSION, payload);
+  saveSubmission: async (
+    payload: SubmitHomeworkPayload,
+    options: { silent?: boolean } = {}
+  ): Promise<void> => {
+    await apiClient.post(HOMEWORK_URLS.SAVE_SUBMISSION, payload, { silent: options.silent });
   },
 
   // ---- Teacher / Admin ----

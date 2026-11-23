@@ -25,6 +25,7 @@ import { typography, fontSize, buttonLineHeight } from '../../theme/typography';
 import { absUrl } from '../../utils/absUrl';
 import { AudioFeedback } from '../../components/homework/AudioFeedback';
 import { homeworkApi } from '../../services/api/homework.api';
+import { useDraftAutosave } from '../../hooks/useDraftAutosave';
 import type { HomeworkStackParamList } from '../../types/navigation.types';
 import {
   HomeworkQuestionType,
@@ -162,17 +163,28 @@ export default function HomeworkDetailScreen({ navigation, route }: Props) {
     uploadedFileIds: hasUpload ? files.map(f => f.id) : [],
   });
 
+  const autosave = useDraftAutosave({
+    payload: buildPayload(true),
+    enabled: !loading && !!hw && !readOnly,
+    paused: uploading,
+    send: draft => homeworkApi.saveSubmission(draft, { silent: true }),
+  });
+
   const save = async (isDraft: boolean) => {
     if (!hw) return;
+    setSaving(true);
+    await autosave.halt();
+    const payload = buildPayload(isDraft);
     try {
-      setSaving(true);
-      await homeworkApi.saveSubmission(buildPayload(isDraft));
+      await homeworkApi.saveSubmission(payload);
+      if (isDraft) autosave.resume(payload);
       Alert.alert(
         t('common.success'),
         isDraft ? t('homework.draftSaved') : t('homework.submitSuccess'),
         [{ text: t('common.ok'), onPress: () => navigation.goBack() }]
       );
     } catch (err: any) {
+      autosave.resume();
       Alert.alert(t('common.error'), err?.userMessage || t('homework.submitFailed'));
     } finally {
       setSaving(false);
