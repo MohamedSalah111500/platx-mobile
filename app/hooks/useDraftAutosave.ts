@@ -25,15 +25,25 @@ export function useDraftAutosave<T>({ payload, enabled, paused, send }: Options<
   const inFlightRef = useRef<Promise<void> | null>(null);
   const haltedRef = useRef(false);
   const rejectedRef = useRef(false);
+  const queuedRef = useRef(false);
 
   payloadRef.current = payload;
   sendRef.current = send;
   enabledRef.current = enabled;
   pausedRef.current = paused;
 
-  const flush = useCallback(() => {
+  const flush = useCallback(function flushDraft() {
     if (!enabledRef.current || pausedRef.current || haltedRef.current || rejectedRef.current) return;
-    if (inFlightRef.current) return;
+    if (inFlightRef.current) {
+      if (!queuedRef.current) {
+        queuedRef.current = true;
+        inFlightRef.current.then(() => {
+          queuedRef.current = false;
+          flushDraft();
+        });
+      }
+      return;
+    }
     const current = payloadRef.current;
     const snapshot = JSON.stringify(current);
     if (snapshot === savedRef.current) return;
