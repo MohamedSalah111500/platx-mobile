@@ -212,6 +212,7 @@ export default function LiveRecordingsScreen({ navigation }: Props) {
   };
 
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const covers = [theme.colors.info, theme.colors.success, theme.colors.warning];
 
   const header = (
     <View style={styles.intro}>
@@ -244,19 +245,26 @@ export default function LiveRecordingsScreen({ navigation }: Props) {
     return (
       <View style={[styles.cell, { width: `${100 / columns}%` }]}>
         <View style={styles.card}>
-          <TouchableOpacity style={styles.thumb} activeOpacity={0.85} onPress={() => play(item)} accessibilityRole="button" accessibilityLabel={t('liveRecordings.play')}>
-            <PlayCircle tone="ink" size={44} />
+          <TouchableOpacity
+            style={[styles.thumb, { backgroundColor: covers[item.id % covers.length] + '26' }]}
+            activeOpacity={0.85}
+            onPress={() => play(item)}
+            accessibilityRole="button"
+            accessibilityLabel={t('liveRecordings.play')}
+          >
+            <PlayCircle tone="light" size={28} style={styles.playBadge} />
+            <Ionicons name="radio-outline" size={22} color={covers[item.id % covers.length]} />
+            <Text style={styles.coverTitle} numberOfLines={2}>{item.liveName}</Text>
+            <Text style={styles.coverDate} numberOfLines={1}>{item.dateLabel}</Text>
             <View style={styles.duration}>
               <Text style={styles.durationText}>{item.durationLabel}</Text>
             </View>
           </TouchableOpacity>
           <View style={styles.body}>
-            <Text style={styles.title} numberOfLines={2}>{item.liveName}</Text>
-            <Text style={styles.muted} numberOfLines={1}>{item.dateLabel} · {item.sizeLabel}</Text>
-            <View style={[styles.expiry, item.expiresSoon && styles.expirySoon]}>
-              <Ionicons name="time-outline" size={14} color={item.expiresSoon ? theme.colors.danger : theme.colors.textSecondary} />
-              <Text style={[styles.expiryText, item.expiresSoon && { color: theme.colors.danger }]} numberOfLines={1}>
-                {t('liveRecordings.deletesIn', { days: item.daysLeft })}
+            <View style={styles.metaRow}>
+              <Text style={styles.muted} numberOfLines={1}>{item.sizeLabel}</Text>
+              <Text style={[styles.muted, item.expiresSoon && { color: theme.colors.danger }]} numberOfLines={1}>
+                {t('liveRecordings.daysLeft', { days: item.daysLeft })}
               </Text>
             </View>
             <View style={styles.actions}>
@@ -385,7 +393,11 @@ const createStyles = (theme: ReturnType<typeof useTheme>['theme']) =>
       borderWidth: 1,
       borderColor: theme.colors.border,
     },
-    thumb: { aspectRatio: 16 / 9, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.primaryLight },
+    thumb: { aspectRatio: 16 / 10, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: spacing.md },
+    playBadge: { position: 'absolute', top: spacing.sm, start: spacing.sm },
+    coverTitle: { fontFamily: fontFamily.bold, fontSize: fontSize.sm, color: theme.colors.text, textAlign: 'center' },
+    coverDate: { fontFamily: fontFamily.regular, fontSize: fontSize.sm, color: theme.colors.textSecondary },
+    metaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
     duration: {
       position: 'absolute',
       bottom: spacing.sm,
@@ -397,19 +409,6 @@ const createStyles = (theme: ReturnType<typeof useTheme>['theme']) =>
     },
     durationText: { fontFamily: fontFamily.semibold, fontSize: fontSize.sm, color: '#fff' },
     body: { flex: 1, padding: spacing.md, gap: spacing.sm },
-    title: { fontFamily: fontFamily.bold, fontSize: fontSize.sm, color: theme.colors.text, textAlign: 'left' },
-    expiry: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      alignSelf: 'flex-start',
-      gap: 4,
-      paddingHorizontal: spacing.sm,
-      paddingVertical: 2,
-      borderRadius: borderRadius.sm,
-      backgroundColor: theme.colors.background,
-    },
-    expirySoon: { backgroundColor: theme.colors.danger + '1A' },
-    expiryText: { fontFamily: fontFamily.regular, fontSize: fontSize.sm, color: theme.colors.textSecondary },
     actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 'auto' },
     deleteButton: {
       width: 40,

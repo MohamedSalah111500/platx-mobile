@@ -483,6 +483,7 @@
     "search": "Search by live name",
     "emptyTitle": "No recordings yet",
     "empty": "Record a live from the platform on a computer and it will appear here.",
+    "daysLeft": "Days left: {{days}}",
     "deletesIn": "Days left before deletion: {{days}}",
     "play": "Play",
     "download": "Download",
