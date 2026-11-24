@@ -54,6 +54,10 @@ export const PROFILE_URLS = {
   PHOTO: `${BASE}api/profile/photo`,
 };
 
+export const PRESENCE_URLS = {
+  GET: `${BASE}api/presence`,
+};
+
 // Groups endpoints
 export const GROUPS_URLS = {
   BASE: `${BASE}api/Groups/`,

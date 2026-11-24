@@ -284,7 +284,7 @@ export function LessonReviewsSection({ lessonId }: { lessonId: number }) {
       ) : (
         items.map((item, index) => (
           <View key={item.id} style={[styles.comment, index < items.length - 1 && styles.commentDivider]}>
-            <Avatar source={item.studentPhoto ? { uri: getFullImageUrl(item.studentPhoto) as string } : undefined} name={item.studentName} dimension={36} radius={10} />
+            <Avatar source={item.studentPhoto ? { uri: getFullImageUrl(item.studentPhoto) as string } : undefined} name={item.studentName} userId={item.studentUserId} dimension={36} radius={10} />
             <View style={styles.commentBody}>
               <View style={styles.commentHead}>
                 <Text style={styles.bold}>{item.studentName}</Text>

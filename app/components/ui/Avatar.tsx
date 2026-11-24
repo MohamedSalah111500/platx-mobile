@@ -18,6 +18,7 @@ import { useAuthStore } from '../../store/auth.store';
 import { profileApi } from '../../services/api/profile.api';
 import { getFullImageUrl } from '../../utils/imageUrl';
 import i18n from '../../i18n/i18n.config';
+import { usePresence } from '../../services/presence/presence';
 
 type AvatarSize = 'small' | 'medium' | 'large' | 'xlarge';
 
@@ -35,6 +36,7 @@ interface AvatarProps {
   /** Adds the camera badge that picks, crops and uploads a new photo. Use with `self`. */
   editable?: boolean;
   onPhotoChange?: (url: string | null) => void;
+  userId?: string | null;
 }
 
 const sizeMap: Record<AvatarSize, number> = {
@@ -61,10 +63,13 @@ export function Avatar({
   self = false,
   editable = false,
   onPhotoChange,
+  userId,
 }: AvatarProps) {
   const { theme } = useTheme();
   const dimension = dimensionOverride ?? sizeMap[size];
   const [busy, setBusy] = useState(false);
+  const online = usePresence(userId)?.online ?? false;
+  const dotSize = Math.max(10, Math.round(dimension / 4.5));
 
   const storedPhoto = useAuthStore((state) => state.user?.profileImage);
   const setProfilePhoto = useAuthStore((state) => state.setProfilePhoto);
@@ -198,6 +203,17 @@ export function Avatar({
       alignItems: 'center',
       justifyContent: 'center',
     },
+    onlineDot: {
+      position: 'absolute',
+      bottom: 0,
+      end: 0,
+      width: dotSize,
+      height: dotSize,
+      borderRadius: borderRadius.full,
+      backgroundColor: theme.colors.success,
+      borderWidth: 2,
+      borderColor: theme.colors.background,
+    },
     overlay: {
       position: 'absolute',
       top: 0,
@@ -226,7 +242,19 @@ export function Avatar({
     </View>
   );
 
-  if (!editable) return face;
+  if (!editable) {
+    if (!online) return face;
+    return (
+      <View>
+        {face}
+        <View
+          style={styles.onlineDot}
+          accessible
+          accessibilityLabel={i18n.t('presence.online')}
+        />
+      </View>
+    );
+  }
 
   return (
     <Pressable

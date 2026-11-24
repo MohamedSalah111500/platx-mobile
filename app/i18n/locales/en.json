@@ -2181,5 +2181,9 @@
       "OPEN_RECEIPT": "Open the receipt in full size",
       "RECEIPT_GONE": "No receipt is available for this order."
     }
+  },
+  "presence": {
+    "online": "Active now",
+    "lastSeen": "Active {{time}}"
   }
 }

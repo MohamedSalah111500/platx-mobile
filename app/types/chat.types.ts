@@ -76,6 +76,7 @@ export interface StaffChatContact {
   profileImage?: string | null;
   groupId: number;
   staffId?: number;
+  userId?: string | null;
 }
 
 export interface StudentChatContact {
@@ -84,6 +85,7 @@ export interface StudentChatContact {
   lastName: string;
   profileImage?: string | null;
   groupId?: number | null;
+  userId?: string | null;
 }
 
 export interface SendMessageToStaffPayload {

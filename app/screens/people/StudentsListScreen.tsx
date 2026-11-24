@@ -139,7 +139,7 @@ export default function StudentsListScreen({ navigation }: Props) {
         titleLines={1}
         subtitle={subtitle || item.email || null}
         meta={item.groups[0]?.name ?? null}
-        leading={<Avatar source={image ? { uri: image } : undefined} name={name} dimension={52} radius={16} />}
+        leading={<Avatar source={image ? { uri: image } : undefined} name={name} userId={item.userId} dimension={52} radius={16} />}
         trailing="chevron"
         onPress={() => navigation.navigate('StudentDetail', { studentId: item.id })}
       />

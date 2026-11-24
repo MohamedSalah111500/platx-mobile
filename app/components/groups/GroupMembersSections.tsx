@@ -102,7 +102,7 @@ export function GroupStaffSection({ groupId, staff, canManage, onChanged }: Staf
           const image = getFullImageUrl(member.profileImage);
           return (
             <View key={member.id} style={[styles.row, { backgroundColor: theme.colors.card }]}>
-              <Avatar source={image ? { uri: image } : undefined} name={name} dimension={44} radius={14} />
+              <Avatar source={image ? { uri: image } : undefined} name={name} userId={member.userId} dimension={44} radius={14} />
               <View style={styles.body}>
                 <Text style={[styles.name, { color: theme.colors.text }]} numberOfLines={1}>{name}</Text>
                 {member.email ? (

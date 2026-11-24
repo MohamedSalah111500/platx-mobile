@@ -14,6 +14,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
 import { SearchBar } from '../../components/ui/SearchBar';
+import { Avatar } from '../../components/ui/Avatar';
+import { getFullImageUrl } from '../../utils/imageUrl';
 import { useTheme } from '../../theme/ThemeProvider';
 import { useAuth } from '../../hooks/useAuth';
 import { useRTL } from '../../i18n/RTLProvider';
@@ -140,12 +142,16 @@ export default function ChatListScreen({ navigation }: Props) {
   const listData = combinedEntries.filter((entry) => !searchTerm || entryName(entry).toLowerCase().includes(searchTerm));
   const totalCount = combinedEntries.length;
 
-  const renderPersonItem = (name: string, subtitle: string, onPress: () => void) => (
+  const renderPersonItem = (
+    name: string,
+    subtitle: string,
+    photo: string | null,
+    userId: string | null | undefined,
+    onPress: () => void,
+  ) => (
     <TouchableOpacity style={[styles.card, { backgroundColor: theme.colors.card }]} onPress={onPress} activeOpacity={0.7}>
       <View style={styles.avatarWrap}>
-        <View style={[styles.avatarCircle, { backgroundColor: theme.colors.primary }]}>
-          <Text style={[styles.avatarLetter, { color: theme.colors.onPrimary }]}>{(name[0] || '?').toUpperCase()}</Text>
-        </View>
+        <Avatar source={photo ? { uri: photo } : undefined} name={name} userId={userId} dimension={56} radius={16} />
       </View>
       <View style={styles.cardInfo}>
         <Text style={[styles.cardName, { color: theme.colors.text }]} numberOfLines={1}>
@@ -161,25 +167,31 @@ export default function ChatListScreen({ navigation }: Props) {
 
   const renderStaffItem = ({ item }: { item: StaffChatContact }) => {
     const name = `${item.firstName || ''} ${item.lastName || ''}`.trim();
-    return renderPersonItem(name, t('chat.staff'), () =>
+    const photo = getFullImageUrl(item.profileImage) ?? null;
+    return renderPersonItem(name, t('chat.staff'), photo, item.userId, () =>
       navigation.navigate('ChatRoom', {
         groupId: item.groupId,
         groupName: name,
         staffId: item.staffId || item.id,
         staffName: name,
         chatType: 'staff',
+        userId: item.userId ?? null,
+        photo,
       }),
     );
   };
 
   const renderStudentItem = ({ item }: { item: StudentChatContact }) => {
     const name = `${item.firstName || ''} ${item.lastName || ''}`.trim();
-    return renderPersonItem(name, t('chat.student'), () =>
+    const photo = getFullImageUrl(item.profileImage) ?? null;
+    return renderPersonItem(name, t('chat.student'), photo, item.userId, () =>
       navigation.navigate('ChatRoom', {
         groupId: item.groupId ?? 0,
         groupName: name,
         studentId: item.id,
         chatType: 'student',
+        userId: item.userId ?? null,
+        photo,
       }),
     );
   };
@@ -374,11 +386,6 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  avatarLetter: {
-    fontSize: 21,
-    fontFamily: 'Cairo_700Bold',
-    textAlign: 'left',
   },
   cardInfo: {
     flex: 1,

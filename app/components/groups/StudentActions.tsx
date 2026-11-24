@@ -7,6 +7,7 @@ import { SearchPickerSheet, type PickerItem } from '../ui/SearchPickerSheet';
 import { groupsApi } from '../../services/api/groups.api';
 import { subGroupsApi } from '../../services/api/subgroups.api';
 import { fullName } from '../../utils/personName';
+import { getFullImageUrl } from '../../utils/imageUrl';
 import type { GroupMember } from '../../types/group.types';
 import { usePlatformAccess } from '../../store/platformAccess.store';
 
@@ -39,7 +40,14 @@ export function StudentActions({ scope, student, canManage, onClose, onChanged }
   const openChat = (s: GroupMember) =>
     navigation.getParent()?.navigate('ChatTab', {
       screen: 'ChatRoom',
-      params: { groupId: scope.groupId, groupName: fullName(s), studentId: s.id, chatType: 'student' },
+      params: {
+        groupId: scope.groupId,
+        groupName: fullName(s),
+        studentId: s.id,
+        chatType: 'student',
+        userId: s.userId ?? null,
+        photo: getFullImageUrl(s.profileImage) ?? null,
+      },
       initial: false,
     });
 

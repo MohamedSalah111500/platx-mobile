@@ -10,11 +10,13 @@ import { typography, fontSize, buttonLineHeight } from '../../theme/typography';
 import type { ChatStackParamList } from '../../types/navigation.types';
 import { ChatConversation } from '../../components/chat/ChatConversation';
 import { BackButton } from '../../components/ui/BackButton';
+import { Avatar } from '../../components/ui/Avatar';
+import { PresenceText } from '../../components/ui/PresenceText';
 
 type Props = NativeStackScreenProps<ChatStackParamList, 'ChatRoom'>;
 
 export default function ChatRoomScreen({ navigation, route }: Props) {
-  const { groupId, groupName, staffId, staffName, subGroupId, chatType, membersCount, studentId } = route.params;
+  const { groupId, groupName, staffId, staffName, subGroupId, chatType, membersCount, studentId, userId, photo } = route.params;
   const { theme } = useTheme();
   const { t } = useRTL();
   const isStaffChat = chatType === 'staff' && !!staffId;
@@ -23,27 +25,29 @@ export default function ChatRoomScreen({ navigation, route }: Props) {
   const isPersonChat = isStaffChat || isStudentChat;
 
   const headerTitle = isStaffChat ? staffName || groupName : groupName;
-  const headerInitial = (headerTitle?.[0] || '?').toUpperCase();
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <View style={[styles.header, { borderBottomColor: theme.colors.divider }]}>
         <BackButton onPress={() => navigation.goBack()} />
-        <View style={[styles.headerAvatar, { backgroundColor: theme.colors.primary }]}>
-          {isPersonChat ? (
-            <Text style={[styles.headerAvatarText, { color: theme.colors.onPrimary }]}>{headerInitial}</Text>
-          ) : (
+        {isPersonChat ? (
+          <Avatar source={photo ? { uri: photo } : undefined} name={headerTitle} userId={userId} dimension={40} radius={14} />
+        ) : (
+          <View style={[styles.headerAvatar, { backgroundColor: theme.colors.primary }]}>
             <Ionicons
               name={isSubGroupChat ? 'git-branch-outline' : 'people'}
               size={18}
               color={theme.colors.onPrimary}
             />
-          )}
-        </View>
+          </View>
+        )}
         <View style={styles.headerInfo}>
           <Text style={[styles.headerName, { color: theme.colors.text }]} numberOfLines={1}>
             {headerTitle}
           </Text>
+          {isPersonChat && userId ? (
+            <PresenceText userId={userId} style={[styles.headerSub, { color: theme.colors.textMuted }]} />
+          ) : null}
           <Text style={[styles.headerSub, { color: theme.colors.textMuted }]}>
             {isStaffChat
               ? t('chat.staff')
@@ -85,13 +89,6 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  headerAvatarText: {
-    fontSize: 17,
-    fontFamily: 'Cairo_700Bold',
-    textAlign: 'left',
-    lineHeight: buttonLineHeight(17),
-    includeFontPadding: false,
   },
   headerInfo: { flex: 1, gap: 1 },
   headerName: { ...typography.body, fontFamily: 'Cairo_700Bold' },

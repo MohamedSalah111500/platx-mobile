@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  Image,
   FlatList,
   TextInput,
   TouchableOpacity,
@@ -12,6 +11,7 @@ import {
   RefreshControl,
   ScrollView,
 } from 'react-native';
+import { Avatar } from '../../components/ui/Avatar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -126,8 +126,6 @@ export default function SubGroupDetailScreen({ navigation, route }: Props) {
     return name.includes(searchTerm.toLowerCase());
   });
 
-  const getInitials = (first?: string, last?: string) =>
-    `${(first?.[0] || '').toUpperCase()}${(last?.[0] || '').toUpperCase()}` || '?';
 
 
   const openAddModal = async () => {
@@ -162,18 +160,17 @@ export default function SubGroupDetailScreen({ navigation, route }: Props) {
   };
 
   const renderStudentItem = ({ item }: { item: GroupMember }) => {
-    const initials = getInitials(item.firstName, item.lastName);
     const imageUrl = getFullImageUrl(item.profileImage);
 
     return (
       <View style={[s.studentCard, { backgroundColor: theme.colors.card }]}>
-        <View style={[s.avatar, { backgroundColor: theme.colors.primary }]}>
-          {imageUrl ? (
-            <Image source={{ uri: imageUrl }} style={s.avatarImg} />
-          ) : (
-            <Text style={[s.avatarText, { color: theme.colors.onPrimary }]}>{initials}</Text>
-          )}
-        </View>
+        <Avatar
+          source={imageUrl ? { uri: imageUrl } : undefined}
+          name={`${item.firstName ?? ''} ${item.lastName ?? ''}`.trim()}
+          userId={item.userId}
+          dimension={42}
+          radius={14}
+        />
         <View style={{ flex: 1 }}>
           <Text style={[s.studentName, { color: theme.colors.text }]}>
             {item.firstName} {item.lastName}
@@ -523,24 +520,6 @@ const s = StyleSheet.create({
     borderRadius: 16,
     marginBottom: spacing.sm,
     gap: spacing.md,
-  },
-  avatar: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
-  },
-  avatarImg: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
-  },
-  avatarText: {
-    fontSize: 15,
-    fontFamily: 'Cairo_700Bold',
-    textAlign: 'left',
   },
   studentName: {
     fontSize: 14,

@@ -85,7 +85,7 @@ export default function StaffListScreen({ navigation }: Props) {
         titleLines={1}
         subtitle={item.jobTitleName || item.email || null}
         meta={item.groups.map((g) => g.name).join('، ') || null}
-        leading={<Avatar source={image ? { uri: image } : undefined} name={name} dimension={52} radius={16} />}
+        leading={<Avatar source={image ? { uri: image } : undefined} name={name} userId={item.userId} dimension={52} radius={16} />}
         trailing="chevron"
         onPress={() => navigation.navigate('StaffDetail', { staffId: item.id })}
       />

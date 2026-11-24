@@ -9,6 +9,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useDisplayFormat, isolate } from '../../hooks/useDisplayFormat';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { Avatar } from '../../components/ui/Avatar';
+import { PresenceText } from '../../components/ui/PresenceText';
 import { Spinner } from '../../components/ui/Spinner';
 import { ErrorRetry } from '../../components/ui/ErrorRetry';
 import { InfoList, ActionList, type ActionItem } from '../../components/people/PersonSections';
@@ -107,8 +108,9 @@ export default function StaffDetailScreen({ navigation, route }: Props) {
       <ScreenHeader title={t('people.staff.profile')} onBack={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing['3xl'] }]} showsVerticalScrollIndicator={false}>
         <View style={[styles.hero, { backgroundColor: theme.colors.heroBackground }]}>
-          <Avatar source={image ? { uri: image } : undefined} name={name} dimension={80} radius={26} />
+          <Avatar source={image ? { uri: image } : undefined} name={name} userId={staff.userId} dimension={80} radius={26} />
           <Text style={styles.heroName}>{name}</Text>
+          <PresenceText userId={staff.userId} style={styles.heroPresence} />
           {staff.jobTitleName ? (
             <View style={styles.heroPill}>
               <Text style={styles.heroPillText}>{staff.jobTitleName}</Text>
@@ -138,6 +140,7 @@ function createStyles(theme: any) {
     content: { paddingHorizontal: spacing.xl, gap: spacing.lg },
     hero: { borderRadius: 24, alignItems: 'center', padding: spacing.xl, gap: spacing.sm },
     heroName: { ...typography.h3, color: '#FFFFFF', textAlign: 'center' },
+    heroPresence: { ...typography.caption, color: 'rgba(255,255,255,0.85)', textAlign: 'center' },
     heroPill: { paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.2)' },
     heroPillText: { fontSize: 14, fontFamily: 'Cairo_600SemiBold', color: '#FFFFFF', lineHeight: 20, includeFontPadding: false, textAlignVertical: 'center' },
   });

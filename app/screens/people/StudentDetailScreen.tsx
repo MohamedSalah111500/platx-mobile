@@ -10,6 +10,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useDisplayFormat, isolate } from '../../hooks/useDisplayFormat';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { Avatar } from '../../components/ui/Avatar';
+import { PresenceText } from '../../components/ui/PresenceText';
 import { Chip } from '../../components/ui/Chip';
 import { Spinner } from '../../components/ui/Spinner';
 import { ErrorRetry } from '../../components/ui/ErrorRetry';
@@ -118,8 +119,9 @@ export default function StudentDetailScreen({ navigation, route }: Props) {
       <ScreenHeader title={t('people.students.profile')} onBack={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing['3xl'] }]} showsVerticalScrollIndicator={false}>
         <View style={[styles.hero, { backgroundColor: theme.colors.heroBackground }]}>
-          <Avatar source={image ? { uri: image } : undefined} name={name} dimension={80} radius={26} />
+          <Avatar source={image ? { uri: image } : undefined} name={name} userId={student.userId} dimension={80} radius={26} />
           <Text style={styles.heroName}>{name}</Text>
+          <PresenceText userId={student.userId} style={styles.heroPresence} />
           <View style={styles.heroPills}>
             {student.code ? <StudentCodeButton code={student.code} /> : null}
             {student.groups[0]?.name ? (
@@ -183,6 +185,7 @@ function createStyles(theme: any) {
     content: { paddingHorizontal: spacing.xl, gap: spacing.lg },
     hero: { borderRadius: 24, alignItems: 'center', padding: spacing.xl, gap: spacing.sm },
     heroName: { ...typography.h3, color: '#FFFFFF', textAlign: 'center' },
+    heroPresence: { ...typography.caption, color: 'rgba(255,255,255,0.85)', textAlign: 'center' },
     heroPills: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm },
     heroPill: { paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.2)' },
     heroPillText: { fontSize: 14, fontFamily: 'Cairo_600SemiBold', color: '#FFFFFF', lineHeight: 20, includeFontPadding: false, textAlignVertical: 'center' },

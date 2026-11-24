@@ -32,6 +32,7 @@ export interface GroupMember {
   phoneNumber?: string;
   profileImage?: string;
   role?: string;
+  userId?: string | null;
 }
 
 export interface GroupFile {

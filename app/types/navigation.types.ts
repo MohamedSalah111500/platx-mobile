@@ -125,6 +125,8 @@ export type ChatStackParamList = {
     staffName?: string;
     subGroupId?: number;
     chatType?: 'group' | 'staff' | 'subgroup' | 'student';
+    userId?: string | null;
+    photo?: string | null;
   };
 };
 

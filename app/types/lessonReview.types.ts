@@ -15,6 +15,7 @@ export interface LessonReviewItem {
   id: number;
   studentName: string;
   studentPhoto: string | null;
+  studentUserId?: string | null;
   rating: number;
   comment: string;
   createdAt: string;
