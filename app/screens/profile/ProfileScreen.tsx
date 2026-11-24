@@ -185,6 +185,15 @@ export default function ProfileScreen({ navigation }: Props) {
       label: t('live.title'),
       onPress: () => navigation.navigate('LiveSessions'),
     });
+    if (!isStudent) {
+      generalMenuItems.push({
+        iconName: 'film',
+        iconBg: theme.colors.primaryLight,
+        iconColor: theme.colors.primary,
+        label: t('liveRecordings.title'),
+        onPress: () => navigation.navigate('LiveRecordings'),
+      });
+    }
   }
   if ((canSessions || canMySessions) && isOn('Sessions')) {
     generalMenuItems.push({

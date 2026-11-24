@@ -174,6 +174,7 @@ export default function LiveSessionsListScreen({ navigation }: Props) {
   );
 
   const styles = StyleSheet.create({
+    headerActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
     container: {
       flex: 1,
       backgroundColor: theme.colors.background,
@@ -262,12 +263,20 @@ export default function LiveSessionsListScreen({ navigation }: Props) {
         onBack={() => navigation.goBack()}
         rightElement={
           can('LIVE_CREATE') ? (
-            <Button
-              title={t('live.create')}
-              onPress={() => navigation.navigate('CreateLive')}
-              size="small"
-              variant="primary"
-            />
+            <View style={styles.headerActions}>
+              <Button
+                title={t('liveRecordings.title')}
+                onPress={() => navigation.navigate('LiveRecordings')}
+                size="small"
+                variant="secondary"
+              />
+              <Button
+                title={t('live.create')}
+                onPress={() => navigation.navigate('CreateLive')}
+                size="small"
+                variant="primary"
+              />
+            </View>
           ) : undefined
         }
       />

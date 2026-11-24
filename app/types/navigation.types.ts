@@ -90,6 +90,7 @@ export type HomeStackParamList = {
   GroupDetail: { groupId: number };
   SubGroupDetail: { subGroupId: number; subGroupName?: string; groupId: number };
   LiveSessions: undefined;
+  LiveRecordings: undefined;
   CreateLive: undefined;
   HonorBoard: undefined;
   Reports: undefined;
@@ -158,6 +159,7 @@ export type ProfileStackParamList = {
   SubGroupDetail: { subGroupId: number; subGroupName?: string; groupId: number };
   GroupForm: GroupFormParams;
   LiveSessions: undefined;
+  LiveRecordings: undefined;
   CreateLive: undefined;
   HonorBoard: undefined;
   Homework: undefined;

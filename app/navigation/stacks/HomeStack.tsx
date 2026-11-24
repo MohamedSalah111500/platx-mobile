@@ -28,6 +28,7 @@ import LessonFormScreen from '../../screens/courses/LessonFormScreen';
 import EnrollmentCodesScreen from '../../screens/courses/EnrollmentCodesScreen';
 import LiveSessionsScreen from '../../screens/live/LiveSessionsListScreen';
 import CreateLiveScreen from '../../screens/live/CreateLiveScreen';
+import LiveRecordingsScreen from '../../screens/live/LiveRecordingsScreen';
 import HonorBoardScreen from '../../screens/profile/HonorBoardScreen';
 import ReportsListScreen from '../../screens/reports/ReportsListScreen';
 import AccountingScreen from '../../screens/accounting/AccountingScreen';
@@ -70,6 +71,7 @@ export default function HomeStack() {
       <Stack.Screen name="EnrollmentCodes" component={EnrollmentCodesScreen} />
       <Stack.Screen name="LiveSessions" component={LiveSessionsScreen} />
       <Stack.Screen name="CreateLive" component={CreateLiveScreen} />
+      <Stack.Screen name="LiveRecordings" component={LiveRecordingsScreen} />
       <Stack.Screen name="HonorBoard" component={HonorBoardScreen} />
       <Stack.Screen name="Reports" component={ReportsListScreen} />
       <Stack.Screen name="Accounting" component={AccountingScreen} />

@@ -473,6 +473,28 @@
     "viewsExhaustedBody": "You've used all the views of this lesson from your session attendance. Contact your teacher if you need to watch it again.",
     "viewsLast": "This is your last view of this lesson"
   },
+  "liveRecordings": {
+    "title": "Live recordings",
+    "ruleRetention": "Each recording is kept for 30 days, then deleted automatically.",
+    "ruleDownload": "Download a recording to your device to keep it.",
+    "ruleStorage": "Recordings count toward your plan storage; the space is freed when they are deleted.",
+    "totalSize": "Recordings storage",
+    "count": "Recordings: {{count}}",
+    "search": "Search by live name",
+    "emptyTitle": "No recordings yet",
+    "empty": "Record a live from the platform on a computer and it will appear here.",
+    "deletesIn": "Days left before deletion: {{days}}",
+    "play": "Play",
+    "download": "Download",
+    "deleteTitle": "Delete recording",
+    "deleteConfirm": "Delete this recording permanently?",
+    "loadFailed": "Could not load the recordings.",
+    "openFailed": "Could not play the recording.",
+    "downloadFailed": "Could not download the recording.",
+    "deleteFailed": "Could not delete the recording.",
+    "sizeMb": "{{value}} MB",
+    "sizeGb": "{{value}} GB"
+  },
   "live": {
     "title": "Live Sessions",
     "joinLive": "Join Live",

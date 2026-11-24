@@ -15,6 +15,7 @@ import SubGroupDetailScreen from '../../screens/groups/SubGroupDetailScreen';
 import GroupFormScreen from '../../screens/groups/GroupFormScreen';
 import LiveSessionsScreen from '../../screens/live/LiveSessionsListScreen';
 import CreateLiveScreen from '../../screens/live/CreateLiveScreen';
+import LiveRecordingsScreen from '../../screens/live/LiveRecordingsScreen';
 import ChangePasswordScreen from '../../screens/profile/ChangePasswordScreen';
 import DeleteAccountScreen from '../../screens/profile/DeleteAccountScreen';
 import HonorBoardScreen from '../../screens/profile/HonorBoardScreen';
@@ -61,6 +62,7 @@ export default function ProfileStack() {
       <Stack.Screen name="GroupForm" component={GroupFormScreen} />
       <Stack.Screen name="LiveSessions" component={LiveSessionsScreen} />
       <Stack.Screen name="CreateLive" component={CreateLiveScreen} />
+      <Stack.Screen name="LiveRecordings" component={LiveRecordingsScreen} />
       <Stack.Screen name="HonorBoard" component={HonorBoardScreen} />
       <Stack.Screen name="Homework" component={HomeworkStack} />
       <Stack.Screen name="Reports" component={ReportsListScreen} />

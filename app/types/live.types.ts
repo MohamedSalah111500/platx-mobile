@@ -121,3 +121,23 @@ export interface AgoraTokenResponse {
   uid: number;
   appId: string;
 }
+
+export interface LiveRecording {
+  id: number;
+  liveClassroomId: number | null;
+  liveName: string;
+  sizeBytes: number;
+  durationSeconds: number;
+  creationTime: string;
+  expiresAt: string;
+}
+
+export interface LiveRecordingSummary {
+  count: number;
+  totalBytes: number;
+}
+
+export interface LiveRecordingAccess {
+  url: string;
+  expiresAt: string;
+}

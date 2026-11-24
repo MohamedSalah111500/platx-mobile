@@ -295,6 +295,13 @@ export const LIVE_URLS = {
   EXTERNAL_LINK: (id: number) => `${BASE}api/liveclassroom/${id}/external-link`,
 };
 
+export const LIVE_RECORDING_URLS = {
+  LIST: `${BASE}api/LiveRecordings`,
+  SUMMARY: `${BASE}api/LiveRecordings/summary`,
+  ACCESS: (id: number, download: boolean) => `${BASE}api/LiveRecordings/${id}/access?download=${download}`,
+  DELETE: (id: number) => `${BASE}api/LiveRecordings/${id}`,
+};
+
 export const LIVE_REALTIME_URLS = {
   SESSION: (liveId: number) => `${BASE}api/live-realtime/${liveId}/session`,
   PUBLISH: (liveId: number) => `${BASE}api/live-realtime/${liveId}/publish`,
