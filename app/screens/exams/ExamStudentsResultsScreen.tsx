@@ -6,6 +6,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTheme } from '../../theme/ThemeProvider';
 import { useRTL } from '../../i18n/RTLProvider';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
+import { Avatar } from '../../components/ui/Avatar';
 import { Spinner } from '../../components/ui/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorRetry } from '../../components/ui/ErrorRetry';
@@ -94,16 +95,13 @@ export default function ExamStudentsResultsScreen({ navigation, route }: Props) 
 
   const renderCard = ({ item }: { item: ExamStudentResult }) => {
     const status = statusMeta(item);
-    const initial = (item.studentName || '?').trim().slice(0, 1).toUpperCase();
     return (
       <TouchableOpacity
         style={[styles.card, { backgroundColor: theme.colors.card }]}
         onPress={() => navigation.navigate('ExamResult', { examId, studentId: item.studentId })}
         activeOpacity={0.7}
       >
-        <View style={[styles.avatar, { backgroundColor: theme.colors.primary + '15' }]}>
-          <Text style={[styles.avatarText, { color: theme.colors.primary }]}>{initial}</Text>
-        </View>
+        <Avatar name={item.studentName} size="medium" />
         <View style={styles.info}>
           <View style={styles.topRow}>
             <Text style={[styles.name, { color: theme.colors.text }]} numberOfLines={1}>{item.studentName}</Text>
@@ -189,8 +187,6 @@ const styles = StyleSheet.create({
   summary: { fontSize: fontSize.sm, fontFamily: 'Cairo_500Medium', textAlign: 'left' },
   listContent: { padding: spacing.lg, gap: spacing.sm, paddingBottom: 40 },
   card: { flexDirection: 'row', alignItems: 'center', borderRadius: 12, padding: spacing.md, gap: spacing.sm },
-  avatar: { width: 40, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center' },
-  avatarText: { fontSize: fontSize.base, fontFamily: 'Cairo_700Bold', textAlign: 'left' },
   info: { flex: 1, gap: 3 },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   name: { flex: 1, fontSize: fontSize.sm, fontFamily: 'Cairo_600SemiBold', textAlign: 'left' },
