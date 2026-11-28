@@ -16,6 +16,7 @@ import CourseStudentsScreen from '../../screens/courses/CourseStudentsScreen';
 import EnrollmentRequestsScreen from '../../screens/courses/EnrollmentRequestsScreen';
 import SendNotificationScreen from '../../screens/notifications/SendNotificationScreen';
 import CreateNewsScreen from '../../screens/news/CreateNewsScreen';
+import StoryComposerScreen from '../../screens/home/StoryComposerScreen';
 import NotificationsListScreen from '../../screens/notifications/NotificationsListScreen';
 import GroupsScreen from '../../screens/groups/GroupsListScreen';
 import GroupDetailScreen from '../../screens/groups/GroupDetailScreen';
@@ -59,6 +60,7 @@ export default function HomeStack() {
       <Stack.Screen name="EnrollmentRequests" component={EnrollmentRequestsScreen} />
       <Stack.Screen name="SendNotification" component={SendNotificationScreen} />
       <Stack.Screen name="CreateNews" component={CreateNewsScreen} />
+      <Stack.Screen name="StoryComposer" component={StoryComposerScreen} />
       <Stack.Screen name="Homework" component={HomeworkStack} />
       <Stack.Screen name="Groups" component={GroupsScreen} />
       <Stack.Screen name="GroupDetail" component={GroupDetailScreen} />

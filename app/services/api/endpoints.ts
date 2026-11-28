@@ -120,6 +120,15 @@ export const NEWS_URLS = {
   DELETE: (id: number | string) => `${BASE}api/News/${id}`,
 };
 
+export const STORIES_URLS = {
+  FEED: `${BASE}api/Stories`,
+  VIEW: (id: number) => `${BASE}api/Stories/${id}/view`,
+  REACTION: (id: number) => `${BASE}api/Stories/${id}/reaction`,
+  VIEWERS: (id: number, page: number, size: number) => `${BASE}api/Stories/${id}/viewers?page=${page}&size=${size}`,
+  ITEM: (id: number) => `${BASE}api/Stories/${id}`,
+  SETTINGS: `${BASE}api/Stories/settings`,
+};
+
 export const NEWS_COMMENTS_URLS = {
   GET_ALL: (newsId: number | string) => `${BASE}api/NewsComments/news/${newsId}`,
   CREATE: `${BASE}api/NewsComments`,

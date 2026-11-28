@@ -37,6 +37,7 @@ interface AvatarProps {
   editable?: boolean;
   onPhotoChange?: (url: string | null) => void;
   userId?: string | null;
+  ring?: 'new' | 'seen';
 }
 
 const sizeMap: Record<AvatarSize, number> = {
@@ -64,6 +65,7 @@ export function Avatar({
   editable = false,
   onPhotoChange,
   userId,
+  ring,
 }: AvatarProps) {
   const { theme } = useTheme();
   const dimension = dimensionOverride ?? sizeMap[size];
@@ -214,6 +216,12 @@ export function Avatar({
       borderWidth: 2,
       borderColor: theme.colors.background,
     },
+    ring: {
+      padding: 2,
+      borderWidth: 2.5,
+      borderRadius: radius != null ? radius + 4 : borderRadius.full,
+      borderColor: ring === 'seen' ? theme.colors.border : theme.colors.primary,
+    },
     overlay: {
       position: 'absolute',
       top: 0,
@@ -243,10 +251,11 @@ export function Avatar({
   );
 
   if (!editable) {
-    if (!online) return face;
+    const ringed = ring ? <View style={styles.ring}>{face}</View> : face;
+    if (!online) return ringed;
     return (
       <View>
-        {face}
+        {ringed}
         <View
           style={styles.onlineDot}
           accessible

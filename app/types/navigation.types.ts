@@ -86,6 +86,7 @@ export type HomeStackParamList = {
   GroupForm: GroupFormParams;
   SendNotification: undefined;
   CreateNews: undefined;
+  StoryComposer: undefined;
   Groups: undefined;
   GroupDetail: { groupId: number };
   SubGroupDetail: { subGroupId: number; subGroupName?: string; groupId: number };

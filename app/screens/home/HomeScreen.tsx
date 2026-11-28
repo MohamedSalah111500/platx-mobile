@@ -39,6 +39,7 @@ import { Spinner } from '../../components/ui/Spinner';
 import { Chip } from '../../components/ui/Chip';
 import { MediaCard } from '../../components/ui/MediaCard';
 import { HomeStoreSection } from '../../components/store/HomeStoreSection';
+import { StoriesStrip } from '../../components/stories/StoriesStrip';
 import { RowCard } from '../../components/ui/RowCard';
 import { PlayCircle } from '../../components/ui/PlayCircle';
 import { useNotificationsStore } from '../../store/notifications.store';
@@ -443,6 +444,8 @@ export default function HomeScreen({ navigation }: Props) {
             <Avatar self dimension={52} name={fullName} />
           </TouchableOpacity>
         </View>
+
+        <StoriesStrip refreshKey={storeRefreshKey} onCreate={() => navigation.navigate('StoryComposer')} />
 
         <Text style={styles.headline}>{t('home.headline')}</Text>
 

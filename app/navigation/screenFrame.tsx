@@ -22,6 +22,7 @@ const FORM_SCREENS = [
   'EnrollStudent',
   'SendNotification',
   'CreateNews',
+  'StoryComposer',
   'CreateLive',
   'StudentForm',
   'StaffForm',
