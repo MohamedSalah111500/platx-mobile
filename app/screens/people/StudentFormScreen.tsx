@@ -111,7 +111,11 @@ export default function StudentFormScreen({ navigation, route }: Props) {
       ? t('validation.invalidEmail')
       : undefined,
     phone: !phone.trim() ? t('validation.required') : !phoneE164 ? t('validation.invalidPhone') : undefined,
-    guardianPhone: guardianPhone.trim() && !guardianE164 ? t('validation.invalidPhone') : undefined,
+    guardianPhone: guardianPhone.trim() && !guardianE164
+      ? t('validation.invalidPhone')
+      : guardianE164 && guardianE164 === phoneE164
+      ? t('validation.guardianPhoneSame')
+      : undefined,
     code: trimmedCode && !STUDENT_CODE_PATTERN.test(trimmedCode) ? t('people.students.codeError') : undefined,
   };
   const shown = (key: keyof typeof errors) => (submitted ? errors[key] : undefined);

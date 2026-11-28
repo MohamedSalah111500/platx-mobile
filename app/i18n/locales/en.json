@@ -829,7 +829,8 @@
     "invalidEmail": "Please enter a valid email",
     "passwordTooShort": "Password must be at least 6 characters",
     "passwordMismatch": "Passwords do not match",
-    "invalidPhone": "Please enter a valid phone number"
+    "invalidPhone": "Please enter a valid phone number",
+    "guardianPhoneSame": "The parent's phone number must be different from the student's phone number"
   },
   "errors": {
     "networkError": "Network error. Please check your connection.",

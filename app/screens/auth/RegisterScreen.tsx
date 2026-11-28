@@ -164,6 +164,12 @@ export default function RegisterScreen({ navigation, route }: Props) {
         errors[field.key] = text(field.invalidMessage);
       }
     }
+    const valueOf = (key: string) => {
+      const field = visibleFields.find((f) => f.key === key);
+      return field ? submittedValue(field) : null;
+    };
+    const guardianPhone = valueOf('guardianPhoneNumber');
+    if (guardianPhone && guardianPhone === valueOf('phoneNumber')) errors.guardianPhoneNumber = t('validation.guardianPhoneSame');
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   };
