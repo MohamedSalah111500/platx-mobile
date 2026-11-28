@@ -2195,5 +2195,14 @@
     "from": "From date",
     "to": "To date",
     "searchStudent": "Search by student name..."
+  },
+  "examResults": {
+    "title": "Students' results",
+    "count": "{{count}} results",
+    "passed": "Passed",
+    "failed": "Failed",
+    "pending": "Pending review",
+    "empty": "No results yet",
+    "emptyHint": "Students' results will appear here once they submit the exam."
   }
 }

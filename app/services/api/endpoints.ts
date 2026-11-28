@@ -389,8 +389,7 @@ export const EXAM_URLS = {
   SUBMIT: `${BASE}api/OnlineExam/SubmitOnlineExamAsync`,
   GET_RESULTS: (examId: number, studentId: number) =>
     `${BASE}api/OnlineExam/GetExamResultsForStudent?examId=${examId}&studentId=${studentId}`,
-  GET_ALL_RESULTS: (examId: number) =>
-    `${BASE}api/OnlineExam/GetExamResultsAllStudents/${examId}?studentName=&submissionDateFrom=&submissionDateTo=`,
+  GET_ALL_RESULTS: (examId: number) => `${BASE}api/OnlineExam/GetExamResultsAllStudents/${examId}`,
   // Student-accessible list: the student's own exam history (GetOnlineExamsPaged is Admin/Staff only).
   GET_HISTORY: (studentId: number, page: number, size: number) =>
     `${BASE}api/ExamHistory?studentId=${studentId}&page=${page}&size=${size}`,

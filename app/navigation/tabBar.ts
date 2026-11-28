@@ -17,6 +17,7 @@ export const HIDE_TAB_BAR_SCREENS = [
   'HonorBoard',
   'ExamTaking',
   'ExamResult',
+  'ExamStudentsResults',
   'MyExams',
   'Homework',
   'CreateLive',

@@ -51,9 +51,23 @@ export interface ExamHistoryItem {
   showCorrectAnswers: boolean;
 }
 
+export interface ExamStudentResult {
+  examId: number;
+  studentId: number;
+  studentName: string;
+  studentEmail?: string | null;
+  submissionDate?: string | null;
+  totalScore: number;
+  maxPossibleScore: number;
+  percentage: number;
+  hasPendingReview: boolean;
+  success: boolean;
+}
+
 export interface OnlineExamListItem {
   id: number;
   name: string;
+  isDraft?: boolean;
   onlineType?: number;
   durationInMin?: number;
   startDate?: string;

@@ -183,6 +183,14 @@ export default function ExamsListScreen({ navigation }: Props) {
           <View style={styles.actionsRow}>
             <TouchableOpacity
               style={[styles.actionBtn, { backgroundColor: theme.colors.primary + '15' }]}
+              onPress={() => navigation.navigate('ExamStudentsResults', { examId: item.id, examName: item.name })}
+              activeOpacity={0.7}
+              accessibilityLabel={t('examResults.title')}
+            >
+              <Ionicons name="stats-chart-outline" size={16} color={theme.colors.primary} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.actionBtn, { backgroundColor: theme.colors.primary + '15' }]}
               onPress={() => handleShareExam(item)}
               activeOpacity={0.7}
             >

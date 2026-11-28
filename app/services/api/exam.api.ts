@@ -7,7 +7,9 @@ import type {
   ExamResult,
   ExamHistoryItem,
   CreateOnlineExamPayload,
+  ExamStudentResult,
 } from '../../types/exam.types';
+import { resultsQueryParams, type ResultsQuery } from '../../utils/resultsFilter';
 
 export const examApi = {
   getExamsPaged: async (page: number, size: number): Promise<{ items: OnlineExamListItem[]; totalCount: number }> => {
@@ -56,6 +58,17 @@ export const examApi = {
 
   submitExam: async (payload: StudentExamSubmissionPayload): Promise<void> => {
     await apiClient.post(EXAM_URLS.SUBMIT, payload);
+  },
+
+  getAllStudentsResults: async (
+    examId: number,
+    query: ResultsQuery
+  ): Promise<{ items: ExamStudentResult[]; totalCount: number }> => {
+    const { data } = await apiClient.get<any>(EXAM_URLS.GET_ALL_RESULTS(examId), {
+      params: resultsQueryParams(query),
+    });
+    const items = data?.items ?? [];
+    return { items, totalCount: data?.totalCount ?? items.length };
   },
 
   getResults: async (examId: number, studentId: number): Promise<ExamResult> => {
