@@ -70,6 +70,22 @@ export interface SubGroupLookup {
   groupName: string;
 }
 
+export interface GroupOption {
+  id: number;
+  name: string;
+  parentGroupId: number | null;
+}
+
+export interface GroupSelection {
+  groupIds: number[];
+  subGroupIds: number[];
+}
+
+export interface GroupSearchOptions extends Partial<GroupSelection> {
+  includeSubGroups?: boolean;
+  size?: number;
+}
+
 export const GROUP_STATUS = { Active: 0, Inactive: 1 } as const;
 export type GroupStatus = (typeof GROUP_STATUS)[keyof typeof GROUP_STATUS];
 

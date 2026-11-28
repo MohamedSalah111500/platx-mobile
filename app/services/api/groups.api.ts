@@ -6,10 +6,13 @@ import type {
   GroupFormValues,
   GroupMember,
   GroupFile,
+  GroupOption,
+  GroupSearchOptions,
   StudentGroupsResponse,
 } from '../../types/group.types';
 import type { PaginatedResponse } from '../../types/api.types';
 
+const GROUP_LOOKUP_SIZE = 10;
 const DEFAULT_CRON = '*/20 * * * *';
 const MULTIPART = { headers: { 'Content-Type': 'multipart/form-data' } };
 
@@ -40,9 +43,18 @@ export const groupsApi = {
     return data;
   },
 
-  getLookup: async (): Promise<{ id: number; name: string }[]> => {
-    const { data } = await apiClient.get<any>(GROUPS_URLS.ALL);
-    return listOf<{ id: number; name: string }>(data);
+  searchOptions: async (term: string, options: GroupSearchOptions = {}): Promise<GroupOption[]> => {
+    const { data } = await apiClient.get<GroupOption[]>(GROUPS_URLS.LOOKUP, {
+      params: {
+        search: term || undefined,
+        size: options.size ?? GROUP_LOOKUP_SIZE,
+        includeSubGroups: options.includeSubGroups ?? true,
+        groupIds: options.groupIds?.length ? options.groupIds : undefined,
+        subGroupIds: options.subGroupIds?.length ? options.subGroupIds : undefined,
+      },
+      paramsSerializer: { indexes: null },
+    });
+    return Array.isArray(data) ? data : [];
   },
 
   getGroup: async (groupId: number): Promise<Group> => {

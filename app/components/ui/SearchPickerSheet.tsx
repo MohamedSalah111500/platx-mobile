@@ -14,25 +14,30 @@ import { normalizeSearch } from '../../utils/phoneNumber';
 import { sheetFrame } from '../../utils/responsive';
 const SEARCH_DEBOUNCE_MS = 400;
 
-export interface PickerItem {
-  id: number;
+export type PickerKey = number | string;
+
+export interface PickerItem<K extends PickerKey = number> {
+  id: K;
   label: string;
   hint?: string | null;
+  indent?: boolean;
 }
 
-interface SearchPickerSheetProps {
+interface SearchPickerSheetProps<K extends PickerKey> {
   visible: boolean;
   title: string;
   confirmLabel: string;
   onClose: () => void;
-  onConfirm: (ids: number[]) => void | Promise<void>;
-  items?: PickerItem[];
-  search?: (term: string) => Promise<PickerItem[]>;
+  onConfirm: (ids: K[]) => void | Promise<void>;
+  items?: PickerItem<K>[];
+  search?: (term: string) => Promise<PickerItem<K>[]>;
   multiple?: boolean;
-  excludeIds?: number[];
+  excludeIds?: K[];
+  initialSelected?: K[];
+  allowEmpty?: boolean;
 }
 
-export function SearchPickerSheet({
+export function SearchPickerSheet<K extends PickerKey = number>({
   visible,
   title,
   confirmLabel,
@@ -42,21 +47,23 @@ export function SearchPickerSheet({
   search,
   multiple = false,
   excludeIds = [],
-}: SearchPickerSheetProps) {
+  initialSelected = [],
+  allowEmpty = false,
+}: SearchPickerSheetProps<K>) {
   const { theme } = useTheme();
   const { t } = useRTL();
   const insets = useSafeAreaInsets();
   const [term, setTerm] = useState('');
-  const [remote, setRemote] = useState<PickerItem[]>([]);
+  const [remote, setRemote] = useState<PickerItem<K>[]>([]);
   const [loading, setLoading] = useState(false);
-  const [selected, setSelected] = useState<number[]>([]);
+  const [selected, setSelected] = useState<K[]>([]);
   const [saving, setSaving] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (!visible) return;
     setTerm('');
-    setSelected([]);
+    setSelected(initialSelected);
     if (search) runSearch('');
   }, [visible]);
 
@@ -85,16 +92,16 @@ export function SearchPickerSheet({
       : source;
   }, [search, remote, items, excludeIds, term]);
 
-  const toggle = (id: number) => {
+  const toggle = (id: K) => {
     if (!multiple) {
-      setSelected([id]);
+      setSelected((prev) => (allowEmpty && prev.includes(id) ? [] : [id]));
       return;
     }
     setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
   const confirm = async () => {
-    if (!selected.length || saving) return;
+    if ((!selected.length && !allowEmpty) || saving) return;
     setSaving(true);
     try {
       await onConfirm(selected);
@@ -123,7 +130,7 @@ export function SearchPickerSheet({
                 const active = selected.includes(item.id);
                 return (
                   <TouchableOpacity
-                    style={[styles.option, { borderBottomColor: theme.colors.divider }]}
+                    style={[styles.option, item.indent && styles.indented, { borderBottomColor: theme.colors.divider }]}
                     onPress={() => toggle(item.id)}
                     accessibilityRole={multiple ? 'checkbox' : 'radio'}
                     accessibilityState={{ checked: active }}
@@ -155,7 +162,7 @@ export function SearchPickerSheet({
             <Button
               title={multiple && selected.length ? `${confirmLabel} (${selected.length})` : confirmLabel}
               onPress={confirm}
-              disabled={!selected.length}
+              disabled={!selected.length && !allowEmpty}
               loading={saving}
               fullWidth
             />
@@ -180,6 +187,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
+  indented: { paddingStart: spacing['5xl'] },
   optionBody: { flex: 1 },
   optionText: { fontSize: fontSize.base, fontFamily: 'Cairo_600SemiBold', textAlign: 'left' },
   hint: { fontSize: fontSize.sm, fontFamily: 'Cairo_400Regular', textAlign: 'left' },

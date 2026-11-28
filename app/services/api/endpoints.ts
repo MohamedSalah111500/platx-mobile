@@ -71,7 +71,7 @@ export const GROUPS_URLS = {
     `${BASE}api/Groups/add-student/${groupId}/${studentId}`,
   GET_STUDENT_GROUPS: (studentId: number | string) =>
     `${BASE}api/Groups/student/${studentId}/groups`,
-  ALL: `${BASE}api/Groups/all`,
+  LOOKUP: `${BASE}api/Groups/lookup`,
   MOVE_STUDENT: (groupId: number, studentId: number, targetGroupId: number) =>
     `${BASE}api/Groups/move-student/${groupId}/${studentId}/${targetGroupId}`,
   MOVE_STUDENT_TO_SUBGROUP: (groupId: number, studentId: number, targetSubGroupId: number) =>

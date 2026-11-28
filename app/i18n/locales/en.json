@@ -1547,8 +1547,6 @@
     "move": {
       "title": "Move student",
       "confirm": "Move",
-      "group": "Group",
-      "subGroup": "Sub-group",
       "done": "Student moved.",
       "failed": "Couldn't move the student. Please try again."
     },
@@ -2261,5 +2259,10 @@
     "pending": "Pending review",
     "empty": "No results yet",
     "emptyHint": "Students' results will appear here once they submit the exam."
+  },
+  "groupPicker": {
+    "subGroup": "Sub-group",
+    "selectedCount": "{{count}} selected",
+    "clear": "Clear selection"
   }
 }
