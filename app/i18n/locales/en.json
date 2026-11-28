@@ -554,16 +554,12 @@
     "enterSessionTitle": "Please enter a session title.",
     "enterSessionTitlePlaceholder": "Enter session title...",
     "selectGroupOptional": "Select Group (Optional)",
-    "loadingGroups": "Loading groups...",
-    "noGroupsAvailable": "No groups available",
     "audience": "Audience",
     "sendToEveryone": "Everyone",
     "sendToSpecific": "Specific groups",
-    "noSubGroups": "No sub-groups",
     "startLiveSession": "Start Live Session",
     "sessionCreatedSuccess": "Live session created successfully!",
     "createSessionFailed": "Failed to create session.",
-    "students": "students",
     "sendMessage": "Send a message...",
     "send": "Send",
     "noMessages": "No messages yet",
@@ -616,7 +612,9 @@
     "videoUnavailableHint": "Use a development build for full video support",
     "untitled": "Untitled session",
     "microphoneDenied": "PlatX needs the microphone so your students can hear you. Enable it for PlatX in your device settings.",
-    "openSettings": "Open settings"
+    "openSettings": "Open settings",
+    "chooseGroups": "Choose groups",
+    "groupsPlaceholder": "Choose groups or sub-groups"
   },
   "reports": {
     "title": "Reports",

@@ -577,13 +577,9 @@
     "audience": "الفئة المستهدفة",
     "sendToEveryone": "الجميع",
     "sendToSpecific": "مجموعات محددة",
-    "noSubGroups": "لا توجد مجموعات فرعية",
-    "loadingGroups": "جاري تحميل المجموعات...",
-    "noGroupsAvailable": "لا توجد مجموعات متاحة",
     "startLiveSession": "بدء الجلسة المباشرة",
     "sessionCreatedSuccess": "تم إنشاء الجلسة المباشرة بنجاح!",
     "createSessionFailed": "فشل إنشاء الجلسة.",
-    "students": "طلاب",
     "sendMessage": "اكتب رسالة...",
     "send": "إرسال",
     "noMessages": "لا توجد رسائل بعد",
@@ -636,7 +632,9 @@
     "videoUnavailableHint": "استخدم نسخة التطوير لتشغيل الفيديو بالكامل",
     "untitled": "حصة بدون عنوان",
     "microphoneDenied": "التطبيق محتاج إذن الميكروفون عشان الطلاب يسمعوك. فعّله للتطبيق من إعدادات جهازك.",
-    "openSettings": "فتح الإعدادات"
+    "openSettings": "فتح الإعدادات",
+    "chooseGroups": "اختر المجموعات",
+    "groupsPlaceholder": "اختر المجموعات أو المجموعات الفرعية"
   },
   "reports": {
     "title": "التقارير",

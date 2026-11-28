@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -19,10 +19,9 @@ import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { spacing, borderRadius } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
 import { liveApi } from '../../services/api/live.api';
-import { groupsApi } from '../../services/api/groups.api';
-import { subGroupsApi } from '../../services/api/subgroups.api';
+import { GroupPickerField, EMPTY_GROUP_SELECTION } from '../../components/ui/GroupPicker';
 import type { ProfileStackParamList } from '../../types/navigation.types';
-import type { Group, SubGroup } from '../../types/group.types';
+import type { GroupSelection } from '../../types/group.types';
 import { LiveClassroomType } from '../../types/live.types';
 import type { CreateLivePayload } from '../../types/live.types';
 
@@ -37,14 +36,8 @@ export default function CreateLiveScreen({ navigation }: Props) {
   const { t } = useRTL();
   const [title, setTitle] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [groups, setGroups] = useState<Group[]>([]);
-  const [loadingGroups, setLoadingGroups] = useState(true);
   const [sendToAll, setSendToAll] = useState(true);
-  const [selectedGroupIds, setSelectedGroupIds] = useState<number[]>([]);
-  const [selectedSubGroupIds, setSelectedSubGroupIds] = useState<number[]>([]);
-  const [expandedGroupIds, setExpandedGroupIds] = useState<number[]>([]);
-  const [subGroupsByGroup, setSubGroupsByGroup] = useState<Record<number, SubGroup[]>>({});
-  const [loadingSubGroupsFor, setLoadingSubGroupsFor] = useState<number | null>(null);
+  const [audience, setAudience] = useState<GroupSelection>(EMPTY_GROUP_SELECTION);
   const [liveType, setLiveType] = useState<LiveClassroomType>(LiveClassroomType.Internal);
   const [externalLink, setExternalLink] = useState('');
   const [scheduleOffset, setScheduleOffset] = useState(0);
@@ -52,52 +45,6 @@ export default function CreateLiveScreen({ navigation }: Props) {
   const [price, setPrice] = useState('');
 
   const isExternal = liveType === LiveClassroomType.External;
-
-  useEffect(() => {
-    loadGroups();
-  }, []);
-
-  const loadGroups = async () => {
-    try {
-      const res = await groupsApi.getAll(1, 50);
-      const items = Array.isArray(res?.items) ? res.items : [];
-      setGroups(items);
-    } catch {
-      // Groups are optional, don't block the form
-      setGroups([]);
-    } finally {
-      setLoadingGroups(false);
-    }
-  };
-
-  const toggleGroupExpanded = async (groupId: number) => {
-    setExpandedGroupIds((prev) =>
-      prev.includes(groupId) ? prev.filter((id) => id !== groupId) : [...prev, groupId]
-    );
-    if (!subGroupsByGroup[groupId]) {
-      setLoadingSubGroupsFor(groupId);
-      try {
-        const res = await subGroupsApi.getByGroup(groupId);
-        setSubGroupsByGroup((prev) => ({ ...prev, [groupId]: res.items || [] }));
-      } catch {
-        setSubGroupsByGroup((prev) => ({ ...prev, [groupId]: [] }));
-      } finally {
-        setLoadingSubGroupsFor(null);
-      }
-    }
-  };
-
-  const toggleGroupSelected = (groupId: number) => {
-    setSelectedGroupIds((prev) =>
-      prev.includes(groupId) ? prev.filter((id) => id !== groupId) : [...prev, groupId]
-    );
-  };
-
-  const toggleSubGroupSelected = (subGroupId: number) => {
-    setSelectedSubGroupIds((prev) =>
-      prev.includes(subGroupId) ? prev.filter((id) => id !== subGroupId) : [...prev, subGroupId]
-    );
-  };
 
   const handleCreate = async () => {
     if (!title.trim()) {
@@ -124,8 +71,8 @@ export default function CreateLiveScreen({ navigation }: Props) {
         isPaid,
         price: isPaid ? Number(price) : null,
         sendToAll,
-        groupIds: sendToAll ? [] : selectedGroupIds,
-        subGroupIds: sendToAll ? [] : selectedSubGroupIds,
+        groupIds: sendToAll ? [] : audience.groupIds,
+        subGroupIds: sendToAll ? [] : audience.subGroupIds,
       };
       if (isExternal) {
         payload.externalLink = externalLink.trim();
@@ -178,38 +125,6 @@ export default function CreateLiveScreen({ navigation }: Props) {
     },
     presetText: { ...typography.caption, fontFamily: 'Cairo_600SemiBold' },
     groupsSection: { marginTop: spacing.md },
-    groupOption: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      padding: spacing.md,
-      borderRadius: borderRadius.lg,
-      borderWidth: 1,
-      marginBottom: spacing.sm,
-    },
-    groupOptionMain: {
-      flex: 1,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: spacing.md,
-    },
-    expandBtn: {
-      paddingHorizontal: spacing.sm,
-      paddingVertical: spacing.xs,
-    },
-    subGroupList: {
-      marginTop: spacing.xs,
-      marginStart: spacing.xl,
-      gap: spacing.xs,
-    },
-    subGroupOption: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: spacing.sm,
-      padding: spacing.sm,
-      borderRadius: borderRadius.md,
-      borderWidth: 1,
-    },
-    groupOptionText: { ...typography.body, flex: 1 },
     footer: { paddingHorizontal: spacing.xl, paddingVertical: spacing.xl },
   });
 
@@ -363,102 +278,13 @@ export default function CreateLiveScreen({ navigation }: Props) {
 
             {!sendToAll && (
               <View style={{ marginTop: spacing.lg }}>
-                {loadingGroups ? (
-                  <Text style={{ ...typography.caption, color: theme.colors.textMuted }}>{t('live.loadingGroups')}</Text>
-                ) : groups.length === 0 ? (
-                  <Text style={{ ...typography.caption, color: theme.colors.textMuted }}>{t('live.noGroupsAvailable')}</Text>
-                ) : (
-                  groups.map((group) => {
-                    const isGroupSelected = selectedGroupIds.includes(group.id);
-                    const isExpanded = expandedGroupIds.includes(group.id);
-                    const subGroups = subGroupsByGroup[group.id];
-                    return (
-                      <View key={group.id} style={{ marginBottom: spacing.sm }}>
-                        <View
-                          style={[
-                            styles.groupOption,
-                            {
-                              backgroundColor: isGroupSelected ? theme.colors.primary + '10' : 'transparent',
-                              borderColor: isGroupSelected ? theme.colors.primary : theme.colors.border,
-                              marginBottom: 0,
-                            },
-                          ]}
-                        >
-                          <TouchableOpacity
-                            style={styles.groupOptionMain}
-                            onPress={() => toggleGroupSelected(group.id)}
-                          >
-                            <Ionicons
-                              name={isGroupSelected ? 'checkbox' : 'square-outline'}
-                              size={20}
-                              color={isGroupSelected ? theme.colors.primary : theme.colors.textMuted}
-                            />
-                            <Text style={[styles.groupOptionText, { color: theme.colors.text }]}>
-                              {group.name}
-                            </Text>
-                            {group.studentsCount != null && (
-                              <Text style={{ ...typography.caption, color: theme.colors.textMuted }}>
-                                {group.studentsCount} {t('live.students')}
-                              </Text>
-                            )}
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                            style={styles.expandBtn}
-                            onPress={() => toggleGroupExpanded(group.id)}
-                            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                          >
-                            <Ionicons
-                              name={isExpanded ? 'chevron-up' : 'chevron-down'}
-                              size={18}
-                              color={theme.colors.textMuted}
-                            />
-                          </TouchableOpacity>
-                        </View>
-
-                        {isExpanded && (
-                          <View style={styles.subGroupList}>
-                            {loadingSubGroupsFor === group.id ? (
-                              <Text style={{ ...typography.caption, color: theme.colors.textMuted, padding: spacing.sm }}>
-                                {t('live.loadingGroups')}
-                              </Text>
-                            ) : !subGroups || subGroups.length === 0 ? (
-                              <Text style={{ ...typography.caption, color: theme.colors.textMuted, padding: spacing.sm }}>
-                                {t('live.noSubGroups')}
-                              </Text>
-                            ) : (
-                              subGroups.map((sg) => {
-                                const isSubSelected = selectedSubGroupIds.includes(sg.id);
-                                return (
-                                  <TouchableOpacity
-                                    key={sg.id}
-                                    style={[
-                                      styles.subGroupOption,
-                                      {
-                                        backgroundColor: isSubSelected ? theme.colors.primary + '10' : 'transparent',
-                                        borderColor: isSubSelected ? theme.colors.primary : theme.colors.border,
-                                      },
-                                    ]}
-                                    onPress={() => toggleSubGroupSelected(sg.id)}
-                                  >
-                                    <Ionicons
-                                      name={isSubSelected ? 'checkbox' : 'square-outline'}
-                                      size={18}
-                                      color={isSubSelected ? theme.colors.primary : theme.colors.textMuted}
-                                    />
-                                    <Ionicons name="git-branch-outline" size={14} color={theme.colors.textMuted} />
-                                    <Text style={[styles.groupOptionText, { color: theme.colors.text, fontSize: 14 }]}>
-                                      {sg.name}
-                                    </Text>
-                                  </TouchableOpacity>
-                                );
-                              })
-                            )}
-                          </View>
-                        )}
-                      </View>
-                    );
-                  })
-                )}
+                <GroupPickerField
+                  label={t('live.chooseGroups')}
+                  placeholder={t('live.groupsPlaceholder')}
+                  value={audience}
+                  onChange={setAudience}
+                  multiple
+                />
               </View>
             )}
           </View>
