@@ -927,7 +927,8 @@
     "deleteExamConfirm": "Are you sure you want to delete this exam?",
     "deleteFailed": "Failed to delete exam.",
     "essay": "Essay",
-    "trueFalse": "True / False"
+    "trueFalse": "True / False",
+    "draft": "Draft"
   },
   "courseStudents": {
     "title": "Enrolled students",
@@ -1050,7 +1051,10 @@
     "correctRequired": "Mark the correct answer.",
     "create": "Create exam",
     "created": "The exam has been created.",
-    "failed": "Could not create the exam. Please try again."
+    "failed": "Could not create the exam. Please try again.",
+    "saveDraft": "Save as draft",
+    "draftSaved": "The exam was saved as a draft. Students will not see it until it is published.",
+    "draftHint": "A draft needs only a name and can be published later from the website."
   },
   "updateAvailable": {
     "title": "A new version is available",

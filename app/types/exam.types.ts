@@ -117,6 +117,7 @@ export interface CreateOnlineExamPayload {
   endDate?: string | null;
   durationInMin?: number | null;
   sendToAll: boolean;
+  isDraft?: boolean;
   /** Staff id of the teacher creating it, for attribution. */
   createdBy?: number | null;
   groupIds: number[];

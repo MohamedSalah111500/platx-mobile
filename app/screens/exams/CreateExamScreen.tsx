@@ -83,7 +83,7 @@ export default function CreateExamScreen({ navigation }: Props) {
   const [selectedGroups, setSelectedGroups] = useState<number[]>([]);
 
   const [submitted, setSubmitted] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState<'draft' | 'publish' | null>(null);
 
   const styles = useMemo(() => createStyles(theme), [theme]);
 
@@ -170,53 +170,63 @@ export default function CreateExamScreen({ navigation }: Props) {
     return null;
   };
 
-  const submit = async () => {
-    setSubmitted(true);
-    const problem = firstProblem();
-    if (problem) {
-      Alert.alert(t('common.validation'), problem);
-      return;
-    }
-
-    const payloadQuestions: ExamQuestionInput[] = questions.map((q) => ({
+  const toPayloadQuestions = (source: Draft[]): ExamQuestionInput[] =>
+    source.map((q) => ({
       questionBody: q.body.trim(),
       typeId: q.type,
       maxScore: Number(q.score) > 0 ? Number(q.score) : 1,
       answers:
         q.type === QUESTION_TYPE.Essay
           ? []
-          : q.answers.map((a, index) => ({
-              answerBody: a.text.trim(),
-              isCorrect: a.correct,
-              orderNumber: index + 1,
-            })),
+          : q.answers
+              .filter((a) => a.text.trim())
+              .map((a, index) => ({
+                answerBody: a.text.trim(),
+                isCorrect: a.correct,
+                orderNumber: index + 1,
+              })),
     }));
 
-    setSaving(true);
+  const positiveOrNull = (value: string) => {
+    const number = Number(value);
+    return value.trim() && Number.isFinite(number) && number > 0 ? number : null;
+  };
+
+  const save = async (isDraft: boolean) => {
+    if (!isDraft || !name.trim()) setSubmitted(true);
+    const problem = isDraft ? (name.trim() ? null : t('createExam.nameRequired')) : firstProblem();
+    if (problem) {
+      Alert.alert(t('common.validation'), problem);
+      return;
+    }
+
+    const kept = isDraft ? questions.filter((q) => q.body.trim()) : questions;
+
+    setSaving(isDraft ? 'draft' : 'publish');
     try {
       await examApi.createOnlineExam({
         name: name.trim(),
-        // Essay answers need a teacher, so the exam is only auto-corrected without them.
-        isAutoCorrect: questions.every((q) => q.type !== QUESTION_TYPE.Essay),
+        isAutoCorrect: kept.every((q) => q.type !== QUESTION_TYPE.Essay),
         isShowCorrectAnswers: showAnswers,
-        passMark: passMark.trim() ? Number(passMark) : null,
+        passMark: passMark.trim() && Number.isFinite(Number(passMark)) ? Number(passMark) : null,
         onlineType: EXAM_ONLINE_TYPE.Dynamic,
-        durationInMin: Number(duration),
+        durationInMin: positiveOrNull(duration),
         sendToAll,
+        isDraft,
         createdBy: user?.staffId ?? null,
         groupIds: sendToAll ? [] : selectedGroups,
         subGroupIds: [],
         studentIds: [],
-        questions: payloadQuestions,
+        questions: toPayloadQuestions(kept),
       });
       play('success');
-      Alert.alert(t('common.success'), t('createExam.created'), [
+      Alert.alert(t('common.success'), isDraft ? t('createExam.draftSaved') : t('createExam.created'), [
         { text: t('common.ok'), onPress: () => navigation.goBack() },
       ]);
     } catch (err: any) {
       Alert.alert(t('common.error'), err?.userMessage || t('createExam.failed'));
     } finally {
-      setSaving(false);
+      setSaving(null);
     }
   };
 
@@ -434,7 +444,24 @@ export default function CreateExamScreen({ navigation }: Props) {
             )}
           </View>
 
-          <Button title={t('createExam.create')} onPress={submit} loading={saving} fullWidth size="large" />
+          <Button
+            title={t('createExam.create')}
+            onPress={() => save(false)}
+            loading={saving === 'publish'}
+            disabled={saving === 'draft'}
+            fullWidth
+            size="large"
+          />
+          <Button
+            title={t('createExam.saveDraft')}
+            onPress={() => save(true)}
+            variant="secondary"
+            loading={saving === 'draft'}
+            disabled={saving === 'publish'}
+            fullWidth
+            size="large"
+          />
+          <Text style={styles.draftHint}>{t('createExam.draftHint')}</Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </View>
@@ -475,6 +502,7 @@ function createStyles(theme: any) {
     scoreRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
     scoreLabel: { fontSize: fontSize.sm, fontFamily: 'Cairo_600SemiBold', color: theme.colors.text, textAlign: 'left' },
     scoreInput: { width: 90 },
+    draftHint: { fontSize: fontSize.sm, fontFamily: 'Cairo_400Regular', color: theme.colors.textMuted, textAlign: 'center' },
     problem: { fontSize: fontSize.xs, fontFamily: 'Cairo_600SemiBold', color: theme.colors.danger, textAlign: 'left' },
     addQuestion: {
       flexDirection: 'row',
