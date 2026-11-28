@@ -1055,7 +1055,6 @@
     "score": "Points",
     "audience": "Who takes this exam",
     "sendToAll": "All students",
-    "noGroups": "No groups available yet.",
     "chooseGroups": "Choose at least one group.",
     "nameRequired": "Give the exam a name.",
     "durationRequired": "Set a duration in minutes.",
@@ -1068,7 +1067,9 @@
     "failed": "Could not create the exam. Please try again.",
     "saveDraft": "Save as draft",
     "draftSaved": "The exam was saved as a draft. Students will not see it until it is published.",
-    "draftHint": "A draft needs only a name and can be published later from the website."
+    "draftHint": "A draft needs only a name and can be published later from the website.",
+    "groups": "Groups",
+    "chooseGroupsPlaceholder": "Choose groups or sub-groups"
   },
   "updateAvailable": {
     "title": "A new version is available",

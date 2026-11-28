@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -16,7 +16,6 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
-import { Spinner } from '../../components/ui/Spinner';
 import { useTheme } from '../../theme/ThemeProvider';
 import { useRTL } from '../../i18n/RTLProvider';
 import { useAuth } from '../../hooks/useAuth';
@@ -24,10 +23,10 @@ import { useSound } from '../../hooks/useSound';
 import { spacing, borderRadius } from '../../theme/spacing';
 import { fontSize, buttonLineHeight } from '../../theme/typography';
 import { examApi } from '../../services/api/exam.api';
-import { groupsApi } from '../../services/api/groups.api';
+import { GroupPickerField, EMPTY_GROUP_SELECTION } from '../../components/ui/GroupPicker';
 import { EXAM_ONLINE_TYPE, QUESTION_TYPE } from '../../types/exam.types';
 import type { ExamQuestionInput } from '../../types/exam.types';
-import type { Group } from '../../types/group.types';
+import type { GroupSelection } from '../../types/group.types';
 import type { ExamsStackParamList } from '../../types/navigation.types';
 
 type Props = NativeStackScreenProps<ExamsStackParamList, 'CreateExam'>;
@@ -78,24 +77,12 @@ export default function CreateExamScreen({ navigation }: Props) {
   ]);
 
   const [sendToAll, setSendToAll] = useState(true);
-  const [groups, setGroups] = useState<Group[]>([]);
-  const [groupsLoading, setGroupsLoading] = useState(false);
-  const [selectedGroups, setSelectedGroups] = useState<number[]>([]);
+  const [audience, setAudience] = useState<GroupSelection>(EMPTY_GROUP_SELECTION);
 
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState<'draft' | 'publish' | null>(null);
 
   const styles = useMemo(() => createStyles(theme), [theme]);
-
-  useEffect(() => {
-    if (sendToAll || groups.length) return;
-    setGroupsLoading(true);
-    groupsApi
-      .getAll(1, 100)
-      .then((res) => setGroups(Array.isArray(res?.items) ? res.items : []))
-      .catch(() => setGroups([]))
-      .finally(() => setGroupsLoading(false));
-  }, [sendToAll, groups.length]);
 
   // ── question editing ────────────────────────────────────────────────────
   const updateQuestion = (index: number, patch: Partial<Draft>) =>
@@ -166,7 +153,7 @@ export default function CreateExamScreen({ navigation }: Props) {
       const problem = questionProblem(q);
       if (problem) return problem;
     }
-    if (!sendToAll && selectedGroups.length === 0) return t('createExam.chooseGroups');
+    if (!sendToAll && !audience.groupIds.length && !audience.subGroupIds.length) return t('createExam.chooseGroups');
     return null;
   };
 
@@ -214,8 +201,8 @@ export default function CreateExamScreen({ navigation }: Props) {
         sendToAll,
         isDraft,
         createdBy: user?.staffId ?? null,
-        groupIds: sendToAll ? [] : selectedGroups,
-        subGroupIds: [],
+        groupIds: sendToAll ? [] : audience.groupIds,
+        subGroupIds: sendToAll ? [] : audience.subGroupIds,
         studentIds: [],
         questions: toPayloadQuestions(kept),
       });
@@ -408,39 +395,13 @@ export default function CreateExamScreen({ navigation }: Props) {
               />
             </View>
             {!sendToAll && (
-              groupsLoading ? (
-                <Spinner size="small" />
-              ) : groups.length === 0 ? (
-                <Text style={styles.hint}>{t('createExam.noGroups')}</Text>
-              ) : (
-                <View style={styles.chipRow}>
-                  {groups.map((group) => {
-                    const active = selectedGroups.includes(group.id);
-                    return (
-                      <TouchableOpacity
-                        key={group.id}
-                        style={[
-                          styles.chip,
-                          {
-                            backgroundColor: active ? theme.colors.primary : theme.colors.background,
-                            borderColor: active ? theme.colors.primary : theme.colors.border,
-                          },
-                        ]}
-                        onPress={() =>
-                          setSelectedGroups((prev) =>
-                            prev.includes(group.id) ? prev.filter((id) => id !== group.id) : [...prev, group.id],
-                          )
-                        }
-                        activeOpacity={0.7}
-                      >
-                        <Text style={[styles.chipText, { color: active ? '#fff' : theme.colors.text }]}>
-                          {group.name}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              )
+              <GroupPickerField
+                label={t('createExam.groups')}
+                placeholder={t('createExam.chooseGroupsPlaceholder')}
+                value={audience}
+                onChange={setAudience}
+                multiple
+              />
             )}
           </View>
 
