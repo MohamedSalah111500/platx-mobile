@@ -6,7 +6,6 @@ const localeTag = (locale: string): string => (locale === 'ar' ? 'ar-EG-u-ca-gre
 
 export function formatSessionDate(startsAt: string, locale: string): string {
   return new Date(startsAt).toLocaleString(localeTag(locale), {
-    weekday: 'long',
     day: 'numeric',
     month: 'short',
     hour: 'numeric',
