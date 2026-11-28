@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, RefreshControl, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, FlatList, RefreshControl, ScrollView, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -11,6 +11,11 @@ import { Spinner } from '../../components/ui/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorRetry } from '../../components/ui/ErrorRetry';
 import { Chip } from '../../components/ui/Chip';
+import { Button } from '../../components/ui/Button';
+import { SearchPickerSheet } from '../../components/ui/SearchPickerSheet';
+import { useAuth } from '../../hooks/useAuth';
+import { studentsApi } from '../../services/api/students.api';
+import { fullName } from '../../utils/personName';
 import { CourseAvailabilityBadge } from '../../components/course/CourseAvailabilityBadge';
 import { spacing, borderRadius } from '../../theme/spacing';
 import { fontSize, buttonLineHeight } from '../../theme/typography';
@@ -24,6 +29,7 @@ type Props = NativeStackScreenProps<HomeStackParamList, 'CourseStudents'>;
 const PAGE_SIZE = 20;
 const SEARCH_DEBOUNCE_MS = 600;
 const SEARCH_MIN_CHARS = 2;
+const MAX_STUDENTS_PER_ADD = 50;
 const STATUS_FILTERS: { value: number | null; label: string }[] = [
   { value: null, label: 'courseManage.history.all' },
   { value: ENROLLMENT_STATUS.Active, label: 'courseStudents.status.active' },
@@ -38,6 +44,10 @@ export default function CourseStudentsScreen({ navigation, route }: Props) {
   const { theme } = useTheme();
   const { t } = useRTL();
   const insets = useSafeAreaInsets();
+  const { canModule } = useAuth();
+  const canManage = !!courseId && canModule('OnlineCourses', 'edit');
+  const [picking, setPicking] = useState(false);
+  const [removingId, setRemovingId] = useState<number | null>(null);
 
   const [items, setItems] = useState<EnrollmentHistoryItem[]>([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -89,6 +99,48 @@ export default function CourseStudentsScreen({ navigation, route }: Props) {
 
   const styles = useMemo(() => createStyles(theme), [theme]);
 
+  const searchStudents = async (term: string) =>
+    (await studentsApi.lookup(term)).map((student) => ({
+      id: student.id,
+      label: fullName(student),
+      hint: student.code || student.email || null,
+    }));
+
+  const addStudents = async (studentIds: number[]) => {
+    if (!courseId) return;
+    if (studentIds.length > MAX_STUDENTS_PER_ADD) {
+      Alert.alert(t('common.validation'), t('courseStudents.add.tooMany', { max: MAX_STUDENTS_PER_ADD }));
+      return;
+    }
+    try {
+      const res = await coursesApi.addCourseStudents(courseId, studentIds);
+      setPicking(false);
+      Alert.alert(t('common.success'), res?.message || t('courseStudents.add.success'));
+      load(1, search.trim());
+    } catch (err: any) {
+      Alert.alert(t('common.error'), err?.userMessage || t('courseStudents.add.failed'));
+    }
+  };
+
+  const removeStudent = async (item: EnrollmentHistoryItem) => {
+    setRemovingId(item.id);
+    try {
+      const res = await coursesApi.removeEnrollment(item.id);
+      Alert.alert(t('common.success'), res?.message || t('courseStudents.remove.success'));
+      load(1, search.trim());
+    } catch (err: any) {
+      Alert.alert(t('common.error'), err?.userMessage || t('courseStudents.remove.failed'));
+    } finally {
+      setRemovingId(null);
+    }
+  };
+
+  const confirmRemove = (item: EnrollmentHistoryItem) =>
+    Alert.alert(t('courseStudents.remove.title'), t('courseStudents.remove.confirm', { name: item.studentName }), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('courseStudents.remove.action'), style: 'destructive', onPress: () => removeStudent(item) },
+    ]);
+
   const statusMeta = (status: number) => {
     switch (status) {
       case ENROLLMENT_STATUS.Completed:
@@ -126,6 +178,22 @@ export default function CourseStudentsScreen({ navigation, route }: Props) {
               <View style={[styles.statusDot, { backgroundColor: status.color }]} />
               <Text style={[styles.statusText, { color: status.color }]}>{status.label}</Text>
             </View>
+            {canManage ? (
+              <TouchableOpacity
+                style={styles.removeBtn}
+                onPress={() => confirmRemove(item)}
+                disabled={removingId === item.id}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={t('courseStudents.remove.action')}
+              >
+                {removingId === item.id ? (
+                  <ActivityIndicator size="small" color={theme.colors.danger} />
+                ) : (
+                  <Ionicons name="trash-outline" size={18} color={theme.colors.danger} />
+                )}
+              </TouchableOpacity>
+            ) : null}
           </View>
           {item.studentEmail ? <Text style={styles.email} numberOfLines={1}>{item.studentEmail}</Text> : null}
           {!courseId ? <Text style={styles.email} numberOfLines={1}>{item.courseName}</Text> : null}
@@ -155,6 +223,15 @@ export default function CourseStudentsScreen({ navigation, route }: Props) {
           <Text style={styles.summary}>{t('courseStudents.count', { count: totalCount })}</Text>
           {items[0]?.courseAvailability ? (
             <CourseAvailabilityBadge availability={items[0].courseAvailability} forManager />
+          ) : null}
+          {canManage ? (
+            <Button
+              title={t('courseStudents.add.title')}
+              onPress={() => setPicking(true)}
+              size="small"
+              icon={<Ionicons name="person-add-outline" size={16} color={theme.colors.onPrimary} />}
+              style={styles.addBtn}
+            />
           ) : null}
         </View>
         <Input value={search} onChangeText={onSearch} placeholder={t('courseStudents.search')} autoCapitalize="none" />
@@ -189,6 +266,19 @@ export default function CourseStudentsScreen({ navigation, route }: Props) {
           showsVerticalScrollIndicator={false}
         />
       )}
+
+      {canManage ? (
+        <SearchPickerSheet
+          visible={picking}
+          title={t('courseStudents.add.title')}
+          confirmLabel={t('courseStudents.add.confirm')}
+          multiple
+          search={searchStudents}
+          excludeIds={items.map((item) => item.studentId)}
+          onClose={() => setPicking(false)}
+          onConfirm={addStudents}
+        />
+      ) : null}
     </View>
   );
 }
@@ -199,6 +289,8 @@ function createStyles(theme: any) {
     headerBlock: { paddingHorizontal: spacing.lg, gap: spacing.sm, paddingBottom: spacing.md },
     courseName: { fontSize: fontSize.base, fontFamily: 'Cairo_600SemiBold', color: theme.colors.textSecondary, textAlign: 'left' },
     summaryRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+    addBtn: { marginStart: 'auto' },
+    removeBtn: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.danger + '1A' },
     summary: { fontSize: fontSize.sm, fontFamily: 'Cairo_500Medium', color: theme.colors.textMuted, textAlign: 'left' },
     list: { paddingHorizontal: spacing.xl, paddingTop: spacing.xs },
     chips: { gap: spacing.sm },

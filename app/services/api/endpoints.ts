@@ -186,6 +186,8 @@ export const COURSES_URLS = {
     `${BASE}api/Course/ActiveCourse/${id}?IsActive=${isActive}`,
   UPDATE_SCHEDULE: (id: number) => `${BASE}api/Course/${id}/schedule`,
   ENROLLMENT_HISTORY: `${BASE}api/Learning/enrollment-history`,
+  COURSE_STUDENTS: (courseId: number) => `${BASE}api/Learning/courses/${courseId}/students`,
+  ENROLLMENT: (enrollmentId: number) => `${BASE}api/Learning/enrollments/${enrollmentId}`,
   GET_STUDENT_COURSES: (studentId: number) => `${BASE}api/Learning/students/${studentId}/courses`,
   GET_STUDENT_ENROLLMENTS: (studentId: number) =>
     `${BASE}api/Learning/student/${studentId}/enrollments`,
@@ -339,6 +341,7 @@ export const STUDENTS_URLS = {
   CREATE: `${BASE}api/Students`,
   UPDATE: `${BASE}api/Students`,
   DELETE: (id: number) => `${BASE}api/Students/${id}`,
+  LOOKUP: `${BASE}api/Students/lookup`,
 };
 
 export const BULK_STUDENT_IMPORT_URLS = {

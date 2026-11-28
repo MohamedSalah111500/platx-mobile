@@ -943,6 +943,20 @@
       "completed": "Completed",
       "suspended": "Suspended",
       "cancelled": "Cancelled"
+    },
+    "add": {
+      "title": "Add students",
+      "confirm": "Add",
+      "success": "The students were added to the course.",
+      "failed": "Could not add the students.",
+      "tooMany": "You can add up to {{max}} students at a time."
+    },
+    "remove": {
+      "title": "Remove student",
+      "action": "Remove",
+      "confirm": "Remove {{name}} from the course? They will lose access to its content.",
+      "success": "The student was removed from the course.",
+      "failed": "Could not remove the student."
     }
   },
   "enrollmentRequests": {
