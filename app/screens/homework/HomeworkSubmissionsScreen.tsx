@@ -167,7 +167,7 @@ export default function HomeworkSubmissionsScreen({ navigation, route }: Props) 
             <EmptyState
               icon={<Ionicons name="people-outline" size={48} color={theme.colors.textMuted} />}
               title={t('homework.noSubmissions')}
-              description={search || filter.groupId || filter.from || filter.to ? t('common.noResults') : t('homework.noSubmissionsMessage')}
+              description={search || filter.groupId || filter.subGroupId || filter.from || filter.to ? t('common.noResults') : t('homework.noSubmissionsMessage')}
             />
           }
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(1, 'refresh'); }} tintColor={theme.colors.primary} />}

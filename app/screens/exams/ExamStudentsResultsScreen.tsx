@@ -130,7 +130,7 @@ export default function ExamStudentsResultsScreen({ navigation, route }: Props) 
     );
   };
 
-  const filtered = !!term || !!filter.groupId || !!filter.from || !!filter.to;
+  const filtered = !!term || !!filter.groupId || !!filter.subGroupId || !!filter.from || !!filter.to;
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]} edges={['bottom', 'left', 'right']}>

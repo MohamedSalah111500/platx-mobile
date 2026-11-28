@@ -1,11 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '../../theme/ThemeProvider';
 import { useRTL } from '../../i18n/RTLProvider';
 import { spacing, borderRadius } from '../../theme/spacing';
-import { groupsApi } from '../../services/api/groups.api';
 import { Chip } from './Chip';
-import { SelectField } from './SelectField';
+import { GroupPickerField, EMPTY_GROUP_SELECTION } from './GroupPicker';
 import { DateField } from './DateField';
 import {
   RESULTS_FILTER_FIELD,
@@ -14,8 +13,8 @@ import {
   type ResultsFilterField,
   type ResultsFilterValue,
 } from '../../utils/resultsFilter';
+import type { GroupSelection } from '../../types/group.types';
 
-const ALL_GROUPS = '';
 const YEARS_BACK = 5;
 
 interface ResultsFilterProps {
@@ -30,51 +29,43 @@ export function ResultsFilter({
   const { theme } = useTheme();
   const { t } = useRTL();
   const [open, setOpen] = useState(false);
-  const [groups, setGroups] = useState<{ value: string; label: string }[]>([]);
-  const [groupId, setGroupId] = useState<string | null>(null);
+  const [group, setGroup] = useState<GroupSelection>(EMPTY_GROUP_SELECTION);
   const [from, setFrom] = useState<string | null>(null);
   const [to, setTo] = useState<string | null>(null);
 
   const hasGroup = fields.includes(RESULTS_FILTER_FIELD.Group);
   const hasPeriod = fields.includes(RESULTS_FILTER_FIELD.Period);
-  const active = !!groupId || !!from || !!to;
+  const hasGroupChoice = group.groupIds.length > 0 || group.subGroupIds.length > 0;
+  const active = hasGroupChoice || !!from || !!to;
 
-  useEffect(() => {
-    if (!hasGroup) return;
-    groupsApi
-      .getLookup()
-      .then((items) => setGroups(items.map((g) => ({ value: String(g.id), label: g.name }))))
-      .catch(() => setGroups([]));
-  }, [hasGroup]);
-
-  const emit = (next: { groupId: string | null; from: string | null; to: string | null }) =>
+  const emit = (next: { group: GroupSelection; from: string | null; to: string | null }) =>
     onChange({
-      groupId: next.groupId ? Number(next.groupId) : null,
+      groupId: next.group.groupIds[0] ?? null,
+      subGroupId: next.group.subGroupIds[0] ?? null,
       from: dayStartIso(next.from),
       to: dayEndIso(next.to),
     });
 
-  const changeGroup = (value: string) => {
-    const next = value === ALL_GROUPS ? null : value;
-    setGroupId(next);
-    emit({ groupId: next, from, to });
+  const changeGroup = (value: GroupSelection) => {
+    setGroup(value);
+    emit({ group: value, from, to });
   };
 
   const changeFrom = (value: string | null) => {
     setFrom(value);
-    emit({ groupId, from: value, to });
+    emit({ group, from: value, to });
   };
 
   const changeTo = (value: string | null) => {
     setTo(value);
-    emit({ groupId, from, to: value });
+    emit({ group, from, to: value });
   };
 
   const clear = () => {
-    setGroupId(null);
+    setGroup(EMPTY_GROUP_SELECTION);
     setFrom(null);
     setTo(null);
-    emit({ groupId: null, from: null, to: null });
+    emit({ group: EMPTY_GROUP_SELECTION, from: null, to: null });
   };
 
   const earliestYear = new Date().getFullYear() - YEARS_BACK;
@@ -93,11 +84,10 @@ export function ResultsFilter({
       {open ? (
         <View style={[styles.panel, { backgroundColor: theme.colors.card }]}>
           {hasGroup ? (
-            <SelectField
+            <GroupPickerField
               label={t('resultsFilter.group')}
               placeholder={t('resultsFilter.allGroups')}
-              value={groupId}
-              options={[{ value: ALL_GROUPS, label: t('resultsFilter.allGroups') }, ...groups]}
+              value={group}
               onChange={changeGroup}
             />
           ) : null}

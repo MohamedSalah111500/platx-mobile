@@ -7,6 +7,7 @@ export type ResultsFilterField = (typeof RESULTS_FILTER_FIELD)[keyof typeof RESU
 
 export interface ResultsFilterValue {
   groupId?: number | null;
+  subGroupId?: number | null;
   from?: string | null;
   to?: string | null;
 }
