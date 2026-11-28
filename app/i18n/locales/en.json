@@ -989,12 +989,12 @@
     "sendToAll": "Send to all students",
     "sendToAllHint": "Turn off to pick specific groups.",
     "chooseGroups": "Choose groups",
-    "noGroups": "No groups yet.",
     "chooseAtLeastOne": "Choose at least one group",
     "required": "This field is required",
     "send": "Send",
     "sent": "Notification sent.",
-    "failed": "Couldn't send. Please try again."
+    "failed": "Couldn't send. Please try again.",
+    "groupsPlaceholder": "Choose one or more groups"
   },
   "updateRequired": {
     "title": "Update required",
