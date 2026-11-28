@@ -78,6 +78,16 @@ export const coursesApi = {
     return data;
   },
 
+  addCourseStudents: async (courseId: number, studentIds: number[]): Promise<{ added: number; alreadyEnrolled: number; message: string }> => {
+    const { data } = await apiClient.post(COURSES_URLS.COURSE_STUDENTS(courseId), { studentIds });
+    return data;
+  },
+
+  removeEnrollment: async (enrollmentId: number): Promise<{ message?: string }> => {
+    const { data } = await apiClient.delete(COURSES_URLS.ENROLLMENT(enrollmentId));
+    return data ?? {};
+  },
+
   getStudentCourses: async (studentId: number): Promise<EnrollmentHistoryItem[]> => {
     const { data } = await apiClient.get<EnrollmentHistoryItem[]>(COURSES_URLS.GET_STUDENT_COURSES(studentId));
     return Array.isArray(data) ? data : [];

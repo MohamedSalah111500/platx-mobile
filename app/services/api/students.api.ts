@@ -74,7 +74,24 @@ function toStudentForm(values: StudentFormValues): FormData {
   return form;
 }
 
+export interface StudentLookupItem {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email?: string | null;
+  code?: string | null;
+}
+
+export const STUDENT_LOOKUP_SIZE = 20;
+
 export const studentsApi = {
+  lookup: async (search: string): Promise<StudentLookupItem[]> => {
+    const params: Record<string, string | number> = { size: STUDENT_LOOKUP_SIZE };
+    if (search) params.search = search;
+    const { data } = await apiClient.get<StudentLookupItem[]>(STUDENTS_URLS.LOOKUP, { params });
+    return Array.isArray(data) ? data : [];
+  },
+
   getMe: async (): Promise<StudentProfile | null> => {
     const { data } = await apiClient.get<any>(STUDENTS_URLS.ME);
     const raw = data?.data ?? data;

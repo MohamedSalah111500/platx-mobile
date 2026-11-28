@@ -195,6 +195,8 @@ export const COURSES_URLS = {
     `${BASE}api/Course/ActiveCourse/${id}?IsActive=${isActive}`,
   UPDATE_SCHEDULE: (id: number) => `${BASE}api/Course/${id}/schedule`,
   ENROLLMENT_HISTORY: `${BASE}api/Learning/enrollment-history`,
+  COURSE_STUDENTS: (courseId: number) => `${BASE}api/Learning/courses/${courseId}/students`,
+  ENROLLMENT: (enrollmentId: number) => `${BASE}api/Learning/enrollments/${enrollmentId}`,
   GET_STUDENT_COURSES: (studentId: number) => `${BASE}api/Learning/students/${studentId}/courses`,
   GET_STUDENT_ENROLLMENTS: (studentId: number) =>
     `${BASE}api/Learning/student/${studentId}/enrollments`,
@@ -348,6 +350,7 @@ export const STUDENTS_URLS = {
   CREATE: `${BASE}api/Students`,
   UPDATE: `${BASE}api/Students`,
   DELETE: (id: number) => `${BASE}api/Students/${id}`,
+  LOOKUP: `${BASE}api/Students/lookup`,
 };
 
 export const BULK_STUDENT_IMPORT_URLS = {
@@ -398,8 +401,7 @@ export const EXAM_URLS = {
   SUBMIT: `${BASE}api/OnlineExam/SubmitOnlineExamAsync`,
   GET_RESULTS: (examId: number, studentId: number) =>
     `${BASE}api/OnlineExam/GetExamResultsForStudent?examId=${examId}&studentId=${studentId}`,
-  GET_ALL_RESULTS: (examId: number) =>
-    `${BASE}api/OnlineExam/GetExamResultsAllStudents/${examId}?studentName=&submissionDateFrom=&submissionDateTo=`,
+  GET_ALL_RESULTS: (examId: number) => `${BASE}api/OnlineExam/GetExamResultsAllStudents/${examId}`,
   // Student-accessible list: the student's own exam history (GetOnlineExamsPaged is Admin/Staff only).
   GET_HISTORY: (studentId: number, page: number, size: number) =>
     `${BASE}api/ExamHistory?studentId=${studentId}&page=${page}&size=${size}`,

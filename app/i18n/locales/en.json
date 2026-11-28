@@ -927,7 +927,8 @@
     "deleteExamConfirm": "Are you sure you want to delete this exam?",
     "deleteFailed": "Failed to delete exam.",
     "essay": "Essay",
-    "trueFalse": "True / False"
+    "trueFalse": "True / False",
+    "draft": "Draft"
   },
   "courseStudents": {
     "title": "Enrolled students",
@@ -942,6 +943,20 @@
       "completed": "Completed",
       "suspended": "Suspended",
       "cancelled": "Cancelled"
+    },
+    "add": {
+      "title": "Add students",
+      "confirm": "Add",
+      "success": "The students were added to the course.",
+      "failed": "Could not add the students.",
+      "tooMany": "You can add up to {{max}} students at a time."
+    },
+    "remove": {
+      "title": "Remove student",
+      "action": "Remove",
+      "confirm": "Remove {{name}} from the course? They will lose access to its content.",
+      "success": "The student was removed from the course.",
+      "failed": "Could not remove the student."
     }
   },
   "enrollmentRequests": {
@@ -1050,7 +1065,10 @@
     "correctRequired": "Mark the correct answer.",
     "create": "Create exam",
     "created": "The exam has been created.",
-    "failed": "Could not create the exam. Please try again."
+    "failed": "Could not create the exam. Please try again.",
+    "saveDraft": "Save as draft",
+    "draftSaved": "The exam was saved as a draft. Students will not see it until it is published.",
+    "draftHint": "A draft needs only a name and can be published later from the website."
   },
   "updateAvailable": {
     "title": "A new version is available",
@@ -2225,5 +2243,23 @@
   "presence": {
     "online": "Active now",
     "lastSeen": "Active {{time}}"
+  },
+  "resultsFilter": {
+    "filter": "Filter",
+    "clear": "Clear filter",
+    "group": "Group",
+    "allGroups": "All groups",
+    "from": "From date",
+    "to": "To date",
+    "searchStudent": "Search by student name..."
+  },
+  "examResults": {
+    "title": "Students' results",
+    "count": "{{count}} results",
+    "passed": "Passed",
+    "failed": "Failed",
+    "pending": "Pending review",
+    "empty": "No results yet",
+    "emptyHint": "Students' results will appear here once they submit the exam."
   }
 }

@@ -9,6 +9,7 @@ import type {
   HomeworkReview,
   GradeHomeworkPayload,
 } from '../../types/homework.types';
+import { resultsQueryParams, type ResultsQuery } from '../../utils/resultsFilter';
 
 export const homeworkApi = {
   getMyHomeworkPaged: async (
@@ -51,9 +52,15 @@ export const homeworkApi = {
     return { items, totalCount };
   },
 
-  getSubmissionsForReview: async (homeworkId: number): Promise<HomeworkSubmissionListItem[]> => {
-    const { data } = await apiClient.get<any>(HOMEWORK_URLS.GET_SUBMISSIONS_FOR_REVIEW(homeworkId));
-    return Array.isArray(data) ? data : data?.items || [];
+  getSubmissionsForReview: async (
+    homeworkId: number,
+    query: ResultsQuery
+  ): Promise<{ items: HomeworkSubmissionListItem[]; totalCount: number }> => {
+    const { data } = await apiClient.get<any>(HOMEWORK_URLS.GET_SUBMISSIONS_FOR_REVIEW(homeworkId), {
+      params: resultsQueryParams(query),
+    });
+    const items = data?.items ?? [];
+    return { items, totalCount: data?.totalCount ?? items.length };
   },
 
   getSubmissionForReview: async (submissionId: number): Promise<HomeworkReview> => {

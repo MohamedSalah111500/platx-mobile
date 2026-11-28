@@ -21,6 +21,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { Spinner } from '../../components/ui/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorRetry } from '../../components/ui/ErrorRetry';
+import { Badge } from '../../components/ui/Badge';
 import { spacing } from '../../theme/spacing';
 import { fontSize, typography, buttonLineHeight } from '../../theme/typography';
 import { examApi } from '../../services/api/exam.api';
@@ -155,9 +156,12 @@ export default function ExamsListScreen({ navigation }: Props) {
           <Ionicons name="clipboard-outline" size={18} color={theme.colors.primary} />
         </View>
         <View style={styles.cardInfo}>
-          <Text style={[styles.examName, { color: theme.colors.text }]} numberOfLines={1}>
-            {item.name}
-          </Text>
+          <View style={styles.nameRow}>
+            <Text style={[styles.examName, styles.nameText, { color: theme.colors.text }]} numberOfLines={1}>
+              {item.name}
+            </Text>
+            {!isStudent && item.isDraft ? <Badge text={t('exams.draft')} variant="warning" /> : null}
+          </View>
           <View style={styles.metaRow}>
             <Ionicons name={getExamTypeIcon(item.onlineType) as any} size={14} color={theme.colors.textMuted} />
             <Text style={[styles.metaText, { color: theme.colors.textMuted }]}>
@@ -181,6 +185,14 @@ export default function ExamsListScreen({ navigation }: Props) {
           )
         ) : (
           <View style={styles.actionsRow}>
+            <TouchableOpacity
+              style={[styles.actionBtn, { backgroundColor: theme.colors.primary + '15' }]}
+              onPress={() => navigation.navigate('ExamStudentsResults', { examId: item.id, examName: item.name })}
+              activeOpacity={0.7}
+              accessibilityLabel={t('examResults.title')}
+            >
+              <Ionicons name="stats-chart-outline" size={16} color={theme.colors.primary} />
+            </TouchableOpacity>
             <TouchableOpacity
               style={[styles.actionBtn, { backgroundColor: theme.colors.primary + '15' }]}
               onPress={() => handleShareExam(item)}
@@ -342,6 +354,14 @@ const styles = StyleSheet.create({
     fontSize: fontSize.sm,
     fontFamily: 'Cairo_600SemiBold',
     textAlign: 'left',
+  },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  nameText: {
+    flexShrink: 1,
   },
   metaRow: {
     flexDirection: 'row',
