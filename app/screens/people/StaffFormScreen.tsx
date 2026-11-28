@@ -12,18 +12,17 @@ import { Button } from '../../components/ui/Button';
 import { Spinner } from '../../components/ui/Spinner';
 import { ErrorRetry } from '../../components/ui/ErrorRetry';
 import { SelectField } from '../../components/ui/SelectField';
-import { MultiSelectField } from '../../components/ui/MultiSelectField';
+import { GroupPickerField, EMPTY_GROUP_SELECTION } from '../../components/ui/GroupPicker';
 import { PhoneInput } from '../../components/ui/PhoneInput';
 import { DateField } from '../../components/ui/DateField';
 import { PhotoField } from '../../components/people/PhotoField';
 import { spacing } from '../../theme/spacing';
 import { fontSize } from '../../theme/typography';
 import { staffApi } from '../../services/api/staff.api';
-import { groupsApi } from '../../services/api/groups.api';
 import { splitPhone, toE164Phone } from '../../utils/phoneNumber';
 import { getFullImageUrl } from '../../utils/imageUrl';
 import { EMAIL_PATTERN } from '../../utils/email';
-import type { Group } from '../../types/group.types';
+import type { GroupSelection } from '../../types/group.types';
 import type { JobTitle, PhotoAsset } from '../../types/people.types';
 import type { ProfileStackParamList } from '../../types/navigation.types';
 
@@ -41,7 +40,6 @@ export default function StaffFormScreen({ navigation, route }: Props) {
 
   const [loading, setLoading] = useState(editing);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [groups, setGroups] = useState<Group[]>([]);
   const [jobTitles, setJobTitles] = useState<JobTitle[]>([]);
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -53,7 +51,7 @@ export default function StaffFormScreen({ navigation, route }: Props) {
   const [phone, setPhone] = useState('');
   const [phoneCountry, setPhoneCountry] = useState<CountryCode>(splitPhone(null).country);
   const [dateOfBirth, setDateOfBirth] = useState<string | null>(null);
-  const [groupIds, setGroupIds] = useState<number[]>([]);
+  const [groups, setGroups] = useState<GroupSelection>(EMPTY_GROUP_SELECTION);
   const [jobTitleId, setJobTitleId] = useState<string>(NO_JOB);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [photo, setPhoto] = useState<PhotoAsset | null>(null);
@@ -72,7 +70,7 @@ export default function StaffFormScreen({ navigation, route }: Props) {
       setPhone(parts.national);
       setPhoneCountry(parts.country);
       setDateOfBirth(staff.dateOfBirth ? staff.dateOfBirth.slice(0, 10) : null);
-      setGroupIds(staff.groups.map((g) => g.id));
+      setGroups({ groupIds: staff.groups.map((g) => g.id), subGroupIds: [] });
       setJobTitleId(staff.jobTitleId ? String(staff.jobTitleId) : NO_JOB);
       setPhotoUrl(getFullImageUrl(staff.profileImage) ?? null);
     } catch (err: any) {
@@ -83,10 +81,6 @@ export default function StaffFormScreen({ navigation, route }: Props) {
   };
 
   useEffect(() => {
-    groupsApi
-      .getAll(1, 500)
-      .then((res) => setGroups(res?.items ?? []))
-      .catch(() => setGroups([]));
     staffApi
       .getJobTitles()
       .then(setJobTitles)
@@ -109,7 +103,6 @@ export default function StaffFormScreen({ navigation, route }: Props) {
   };
   const shown = (key: keyof typeof errors) => (submitted ? errors[key] : undefined);
 
-  const groupOptions = useMemo(() => groups.map((g) => ({ value: g.id, label: g.name })), [groups]);
   const jobOptions = useMemo(
     () => [{ value: NO_JOB, label: t('people.staff.noJobTitle') }, ...jobTitles.map((j) => ({ value: String(j.id), label: j.name }))],
     [jobTitles, t]
@@ -127,7 +120,7 @@ export default function StaffFormScreen({ navigation, route }: Props) {
       address,
       phoneNumber: phoneE164 ?? '',
       dateOfBirth,
-      groupIds,
+      groupIds: groups.groupIds,
       jobTitleId: jobTitleId ? Number(jobTitleId) : null,
       photo,
     };
@@ -184,12 +177,13 @@ export default function StaffFormScreen({ navigation, route }: Props) {
             onChangeCountry={setPhoneCountry}
             error={shown('phone')}
           />
-          <MultiSelectField
+          <GroupPickerField
             label={t('people.staff.groups')}
             placeholder={t('people.chooseGroup')}
-            values={groupIds}
-            options={groupOptions}
-            onChange={setGroupIds}
+            value={groups}
+            onChange={setGroups}
+            multiple
+            includeSubGroups={false}
           />
           <SelectField
             label={t('people.staff.jobTitle')}

@@ -12,25 +12,24 @@ import { Button } from '../../components/ui/Button';
 import { Spinner } from '../../components/ui/Spinner';
 import { ErrorRetry } from '../../components/ui/ErrorRetry';
 import { SelectField } from '../../components/ui/SelectField';
+import { GroupPickerField, EMPTY_GROUP_SELECTION } from '../../components/ui/GroupPicker';
 import { PhoneInput } from '../../components/ui/PhoneInput';
 import { DateField } from '../../components/ui/DateField';
 import { PhotoField } from '../../components/people/PhotoField';
 import { spacing } from '../../theme/spacing';
 import { fontSize } from '../../theme/typography';
 import { studentsApi } from '../../services/api/students.api';
-import { groupsApi } from '../../services/api/groups.api';
 import { EDUCATION_STAGES, type EducationStage } from '../../utils/educationStages';
 import { splitPhone, toE164Phone } from '../../utils/phoneNumber';
 import { getFullImageUrl } from '../../utils/imageUrl';
 import { normalizeStudentCode, STUDENT_CODE_PATTERN } from '../../utils/studentCode';
 import { EMAIL_PATTERN } from '../../utils/email';
-import type { Group } from '../../types/group.types';
+import type { GroupSelection } from '../../types/group.types';
 import type { PhotoAsset } from '../../types/people.types';
 import type { ProfileStackParamList } from '../../types/navigation.types';
 
 type Props = NativeStackScreenProps<ProfileStackParamList, 'StudentForm'>;
 
-const NO_GROUP = '';
 const NO_STAGE = '';
 
 export default function StudentFormScreen({ navigation, route }: Props) {
@@ -43,7 +42,6 @@ export default function StudentFormScreen({ navigation, route }: Props) {
 
   const [loading, setLoading] = useState(editing);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [groups, setGroups] = useState<Group[]>([]);
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -56,7 +54,7 @@ export default function StudentFormScreen({ navigation, route }: Props) {
   const [guardianPhone, setGuardianPhone] = useState('');
   const [guardianCountry, setGuardianCountry] = useState<CountryCode>(splitPhone(null).country);
   const [dateOfBirth, setDateOfBirth] = useState<string | null>(null);
-  const [groupId, setGroupId] = useState<string>(NO_GROUP);
+  const [group, setGroup] = useState<GroupSelection>(EMPTY_GROUP_SELECTION);
   const [stage, setStage] = useState<string>(NO_STAGE);
   const [code, setCode] = useState('');
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
@@ -79,7 +77,7 @@ export default function StudentFormScreen({ navigation, route }: Props) {
       setGuardianPhone(guardian.national);
       setGuardianCountry(guardian.country);
       setDateOfBirth(student.dateOfBirth ? student.dateOfBirth.slice(0, 10) : null);
-      setGroupId(student.groups[0]?.id ? String(student.groups[0].id) : NO_GROUP);
+      setGroup(student.groups[0]?.id ? { groupIds: [student.groups[0].id], subGroupIds: [] } : EMPTY_GROUP_SELECTION);
       setStage(student.educationStage ?? NO_STAGE);
       setCode(student.code ?? '');
       setPhotoUrl(getFullImageUrl(student.profileImage) ?? null);
@@ -91,10 +89,6 @@ export default function StudentFormScreen({ navigation, route }: Props) {
   };
 
   useEffect(() => {
-    groupsApi
-      .getAll(1, 500)
-      .then((res) => setGroups(res?.items ?? []))
-      .catch(() => setGroups([]));
     loadStudent();
   }, [studentId]);
 
@@ -120,10 +114,6 @@ export default function StudentFormScreen({ navigation, route }: Props) {
   };
   const shown = (key: keyof typeof errors) => (submitted ? errors[key] : undefined);
 
-  const groupOptions = useMemo(
-    () => [{ value: NO_GROUP, label: t('people.noGroup') }, ...groups.map((g) => ({ value: String(g.id), label: g.name }))],
-    [groups, t]
-  );
   const stageOptions = useMemo(
     () => [
       { value: NO_STAGE, label: t('people.students.noStage') },
@@ -145,7 +135,7 @@ export default function StudentFormScreen({ navigation, route }: Props) {
       phoneNumber: phoneE164 ?? '',
       guardianPhoneNumber: guardianE164,
       dateOfBirth,
-      groupId: groupId ? Number(groupId) : null,
+      groupId: group.groupIds[0] ?? null,
       code: normalizeStudentCode(trimmedCode),
       educationStage: (stage || null) as EducationStage | null,
       photo,
@@ -213,12 +203,12 @@ export default function StudentFormScreen({ navigation, route }: Props) {
             onChangeCountry={setGuardianCountry}
             error={shown('guardianPhone')}
           />
-          <SelectField
+          <GroupPickerField
             label={t('people.group')}
-            placeholder={t('people.chooseGroup')}
-            value={groupId}
-            options={groupOptions}
-            onChange={setGroupId}
+            placeholder={t('people.noGroup')}
+            value={group}
+            onChange={setGroup}
+            includeSubGroups={false}
           />
           <SelectField
             label={t('people.students.stage')}
