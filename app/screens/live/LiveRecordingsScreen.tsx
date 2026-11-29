@@ -58,7 +58,7 @@ const formatDuration = (seconds: number) => {
 };
 
 const playerHtml = (url: string) =>
-  `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><style>*{margin:0;padding:0}html,body{width:100%;height:100%;background:#000}video{position:absolute;inset:0;width:100%;height:100%}</style></head><body><video src="${url.replace(/"/g, '&quot;')}" controls autoplay playsinline></video></body></html>`;
+  `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><style>*{margin:0;padding:0}html,body{width:100%;height:100%;background:#000}video{position:absolute;inset:0;width:100%;height:100%}</style></head><body><video src="${url.replace(/"/g, '&quot;')}" controls autoplay playsinline onerror="window.ReactNativeWebView.postMessage('error')"></video></body></html>`;
 
 const safeFileName = (name: string) => name.replace(/[\\/:*?"<>|]+/g, '-').trim() || 'live';
 
@@ -84,6 +84,26 @@ export default function LiveRecordingsScreen({ navigation }: Props) {
   const [playing, setPlaying] = useState<{ name: string; url: string } | null>(null);
   const searchRef = useRef('');
   const loadedOnce = useRef(false);
+  const requestRef = useRef(0);
+  const mountedRef = useRef(true);
+  const downloadRef = useRef<FileSystem.DownloadResumable | null>(null);
+  const fileRef = useRef<string | null>(null);
+
+  const discardFile = useCallback(() => {
+    const file = fileRef.current;
+    fileRef.current = null;
+    if (file) void FileSystem.deleteAsync(file, { idempotent: true }).catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      void downloadRef.current?.cancelAsync().catch(() => undefined);
+      downloadRef.current = null;
+      discardFile();
+    };
+  }, [discardFile]);
 
   const formatSize = useCallback(
     (bytes: number) => {
@@ -112,6 +132,7 @@ export default function LiveRecordingsScreen({ navigation }: Props) {
 
   const load = useCallback(
     async (pageNum: number, mode: 'initial' | 'more' | 'refresh' | 'silent') => {
+      const requestId = ++requestRef.current;
       if (mode === 'initial') setLoading(true);
       if (mode === 'more') setLoadingMore(true);
       if (mode === 'refresh') setRefreshing(true);
@@ -121,6 +142,7 @@ export default function LiveRecordingsScreen({ navigation }: Props) {
           liveRecordingsApi.list(pageNum, PAGE_SIZE, searchRef.current),
           pageNum === 1 ? liveRecordingsApi.summary().catch(() => null) : Promise.resolve(undefined),
         ]);
+        if (requestId !== requestRef.current) return;
         const now = Date.now();
         const cards = result.items.map((item) => toCard(item, now));
         setItems((prev) => (pageNum === 1 ? cards : [...prev, ...cards]));
@@ -129,11 +151,13 @@ export default function LiveRecordingsScreen({ navigation }: Props) {
         if (totals !== undefined) setSummary(totals);
         loadedOnce.current = true;
       } catch (err: any) {
-        if (pageNum === 1) setError(err?.userMessage || t('liveRecordings.loadFailed'));
+        if (requestId === requestRef.current && pageNum === 1) setError(err?.userMessage || t('liveRecordings.loadFailed'));
       } finally {
-        setLoading(false);
-        setLoadingMore(false);
-        setRefreshing(false);
+        if (requestId === requestRef.current) {
+          setLoading(false);
+          setLoadingMore(false);
+          setRefreshing(false);
+        }
       }
     },
     [t, toCard],
@@ -170,24 +194,39 @@ export default function LiveRecordingsScreen({ navigation }: Props) {
   const download = async (item: RecordingCard) => {
     if (busy) return;
     setBusy({ id: item.id, progress: 0 });
+    discardFile();
     try {
       const { url } = await liveRecordingsApi.access(item.id, true);
+      if (!mountedRef.current) return;
       const extension = /\.webm(\?|$)/i.test(url) ? 'webm' : 'mp4';
       const target = `${FileSystem.cacheDirectory}${safeFileName(`${item.liveName} ${item.dateLabel}`)}.${extension}`;
       await FileSystem.deleteAsync(target, { idempotent: true }).catch(() => undefined);
+      fileRef.current = target;
       const task = FileSystem.createDownloadResumable(url, target, {}, ({ totalBytesWritten, totalBytesExpectedToWrite }) => {
-        if (totalBytesExpectedToWrite > 0) setBusy({ id: item.id, progress: totalBytesWritten / totalBytesExpectedToWrite });
+        if (totalBytesExpectedToWrite > 0 && mountedRef.current) setBusy({ id: item.id, progress: totalBytesWritten / totalBytesExpectedToWrite });
       });
+      downloadRef.current = task;
       const result = await task.downloadAsync();
+      downloadRef.current = null;
+      if (!mountedRef.current) return;
       if (!result || result.status < 200 || result.status >= 300) throw new Error(`HTTP ${result?.status}`);
-      if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(result.uri, { mimeType: `video/${extension}`, dialogTitle: item.liveName });
+      if (!(await Sharing.isAvailableAsync())) {
+        Alert.alert(t('common.error'), t('liveRecordings.shareUnavailable'));
+        return;
       }
+      if (!mountedRef.current) return;
+      await Sharing.shareAsync(result.uri, { mimeType: `video/${extension}`, dialogTitle: item.liveName });
     } catch (err: any) {
-      Alert.alert(t('common.error'), err?.userMessage || t('liveRecordings.downloadFailed'));
+      downloadRef.current = null;
+      if (mountedRef.current) Alert.alert(t('common.error'), err?.userMessage || t('liveRecordings.downloadFailed'));
     } finally {
-      setBusy(null);
+      if (mountedRef.current) setBusy(null);
     }
+  };
+
+  const playerFailed = () => {
+    setPlaying(null);
+    Alert.alert(t('common.error'), t('liveRecordings.openFailed'));
   };
 
   const remove = (item: RecordingCard) => {
@@ -299,14 +338,14 @@ export default function LiveRecordingsScreen({ navigation }: Props) {
   return (
     <View style={styles.container}>
       <ScreenHeader title={t('liveRecordings.title')} onBack={() => navigation.goBack()} />
-      {loading ? (
+      {!loadedOnce.current && loading ? (
         <Spinner fullScreen />
-      ) : error ? (
+      ) : !loadedOnce.current && error ? (
         <ErrorRetry message={error} onRetry={() => load(1, 'initial')} />
       ) : (
         <FlatList
           key={`grid-${columns}`}
-          data={items}
+          data={loading || error ? [] : items}
           numColumns={columns}
           keyExtractor={(item) => String(item.id)}
           renderItem={renderItem}
@@ -315,15 +354,21 @@ export default function LiveRecordingsScreen({ navigation }: Props) {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(1, 'refresh')} tintColor={theme.colors.primary} />}
           onEndReachedThreshold={0.4}
           onEndReached={() => {
-            if (!loadingMore && items.length < totalCount) void load(page + 1, 'more');
+            if (!loading && !loadingMore && items.length < totalCount) void load(page + 1, 'more');
           }}
           ListFooterComponent={loadingMore ? <Spinner size="small" /> : null}
           ListEmptyComponent={
-            <EmptyState
-              icon="videocam-outline"
-              title={search.trim() ? t('common.noResults') : t('liveRecordings.emptyTitle')}
-              description={search.trim() ? undefined : t('liveRecordings.empty')}
-            />
+            loading ? (
+              <Spinner />
+            ) : error ? (
+              <ErrorRetry message={error} onRetry={() => load(1, 'initial')} />
+            ) : (
+              <EmptyState
+                icon="videocam-outline"
+                title={search.trim() ? t('common.noResults') : t('liveRecordings.emptyTitle')}
+                description={search.trim() ? undefined : t('liveRecordings.empty')}
+              />
+            )
           }
           removeClippedSubviews
           initialNumToRender={PAGE_SIZE}
@@ -348,6 +393,10 @@ export default function LiveRecordingsScreen({ navigation }: Props) {
               allowsInlineMediaPlayback
               mediaPlaybackRequiresUserAction={false}
               javaScriptEnabled
+              onMessage={(event) => {
+                if (event.nativeEvent.data === 'error') playerFailed();
+              }}
+              onError={playerFailed}
             />
           ) : null}
         </View>

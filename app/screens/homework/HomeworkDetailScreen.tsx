@@ -163,8 +163,16 @@ export default function HomeworkDetailScreen({ navigation, route }: Props) {
     uploadedFileIds: hasUpload ? files.map(f => f.id) : [],
   });
 
+  const buildDraftPayload = () => {
+    const draft = buildPayload(true);
+    return {
+      ...draft,
+      answers: draft.answers.map(a => ({ ...a, textAnswer: a.textAnswer?.trim() ? a.textAnswer : null })),
+    };
+  };
+
   const autosave = useDraftAutosave({
-    payload: buildPayload(true),
+    payload: buildDraftPayload(),
     enabled: !loading && !!hw && !readOnly,
     paused: uploading,
     send: draft => homeworkApi.saveSubmission(draft, { silent: true }),
@@ -177,7 +185,7 @@ export default function HomeworkDetailScreen({ navigation, route }: Props) {
     const payload = buildPayload(isDraft);
     try {
       await homeworkApi.saveSubmission(payload);
-      if (isDraft) autosave.resume(payload);
+      if (isDraft) autosave.resume(buildDraftPayload());
       Alert.alert(
         t('common.success'),
         isDraft ? t('homework.draftSaved') : t('homework.submitSuccess'),

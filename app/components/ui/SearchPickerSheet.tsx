@@ -35,6 +35,8 @@ interface SearchPickerSheetProps<K extends PickerKey> {
   excludeIds?: K[];
   initialSelected?: K[];
   allowEmpty?: boolean;
+  moreHint?: string;
+  pageSize?: number;
 }
 
 export function SearchPickerSheet<K extends PickerKey = number>({
@@ -49,37 +51,69 @@ export function SearchPickerSheet<K extends PickerKey = number>({
   excludeIds = [],
   initialSelected = [],
   allowEmpty = false,
+  moreHint,
+  pageSize,
 }: SearchPickerSheetProps<K>) {
   const { theme } = useTheme();
   const { t } = useRTL();
   const insets = useSafeAreaInsets();
   const [term, setTerm] = useState('');
   const [remote, setRemote] = useState<PickerItem<K>[]>([]);
+  const [searchedTerm, setSearchedTerm] = useState('');
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [selected, setSelected] = useState<K[]>([]);
   const [saving, setSaving] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const requestId = useRef(0);
+
+  const clearTimer = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  };
 
   useEffect(() => {
-    if (!visible) return;
+    if (!visible) {
+      clearTimer();
+      requestId.current += 1;
+      return;
+    }
     setTerm('');
     setSelected(initialSelected);
     if (search) runSearch('');
   }, [visible]);
 
+  useEffect(() => () => {
+    clearTimer();
+    requestId.current += 1;
+  }, []);
+
   const runSearch = (value: string) => {
     if (!search) return;
+    const id = ++requestId.current;
+    const trimmed = value.trim();
     setLoading(true);
-    search(value.trim())
-      .then(setRemote)
-      .catch(() => setRemote([]))
-      .finally(() => setLoading(false));
+    setFailed(false);
+    search(trimmed)
+      .then((result) => {
+        if (id !== requestId.current) return;
+        setRemote(result);
+        setSearchedTerm(trimmed);
+      })
+      .catch(() => {
+        if (id !== requestId.current) return;
+        setRemote([]);
+        setFailed(true);
+      })
+      .finally(() => {
+        if (id === requestId.current) setLoading(false);
+      });
   };
 
   const onChangeTerm = (value: string) => {
     setTerm(value);
     if (!search) return;
-    if (timer.current) clearTimeout(timer.current);
+    clearTimer();
     timer.current = setTimeout(() => runSearch(value), SEARCH_DEBOUNCE_MS);
   };
 
@@ -91,6 +125,8 @@ export function SearchPickerSheet<K extends PickerKey = number>({
       ? source.filter((item) => normalizeSearch(`${item.label} ${item.hint ?? ''}`).includes(needle))
       : source;
   }, [search, remote, items, excludeIds, term]);
+
+  const showMoreHint = !!search && !!moreHint && !!pageSize && !failed && !searchedTerm && remote.length >= pageSize;
 
   const toggle = (id: K) => {
     if (!multiple) {
@@ -154,7 +190,14 @@ export function SearchPickerSheet<K extends PickerKey = number>({
                 );
               }}
               ListEmptyComponent={
-                <Text style={[styles.empty, { color: theme.colors.textMuted }]}>{t('common.noResults')}</Text>
+                <Text style={[styles.empty, { color: failed ? theme.colors.danger : theme.colors.textMuted }]}>
+                  {failed ? t('common.searchFailed') : t('common.noResults')}
+                </Text>
+              }
+              ListFooterComponent={
+                showMoreHint ? (
+                  <Text style={[styles.empty, { color: theme.colors.textMuted }]}>{moreHint}</Text>
+                ) : null
               }
             />
           )}

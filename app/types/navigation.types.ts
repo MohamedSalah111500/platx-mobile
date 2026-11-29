@@ -141,7 +141,7 @@ export type ExamsStackParamList = {
   CreateExam: undefined;
   ExamTaking: { examId: number };
   ExamResult: { examId: number; studentId?: number };
-  ExamStudentsResults: { examId: number; examName: string };
+  ExamStudentsResults: { examId: number; examName: string; passMark?: number | null };
   MyExams: undefined;
 };
 

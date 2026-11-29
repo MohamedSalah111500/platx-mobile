@@ -5,7 +5,7 @@ import { useTheme } from '@theme/ThemeProvider';
 import { spacing } from '@theme/spacing';
 import { typography, fontSize } from '@theme/typography';
 import { useRTL } from '../../i18n/RTLProvider';
-import { groupsApi } from '../../services/api/groups.api';
+import { groupsApi, GROUP_LOOKUP_SIZE } from '../../services/api/groups.api';
 import { SearchPickerSheet, type PickerItem } from './SearchPickerSheet';
 import type { GroupOption, GroupSelection } from '../../types/group.types';
 
@@ -102,6 +102,8 @@ export function GroupPickerSheet({
       excludeIds={excludeKeys}
       initialSelected={initialKeys}
       allowEmpty={allowEmpty}
+      moreHint={t('groupPicker.typeForMore')}
+      pageSize={GROUP_LOOKUP_SIZE}
     />
   );
 }
@@ -126,7 +128,7 @@ export function GroupPickerField({
   error,
 }: GroupPickerFieldProps) {
   const { theme } = useTheme();
-  const { t } = useRTL();
+  const { t, isRTL } = useRTL();
   const [open, setOpen] = useState(false);
   const [names, setNames] = useState<Record<string, string>>({});
   const keys = selectionKeys(value);
@@ -144,7 +146,7 @@ export function GroupPickerField({
       .catch(() => undefined);
   }, [missing.join(',')]);
 
-  const summary = keys.map((k) => names[k]).filter(Boolean).join('، ');
+  const summary = keys.map((k) => names[k]).filter(Boolean).join(isRTL ? '، ' : ', ');
   const text = keys.length ? summary || t('groupPicker.selectedCount', { count: keys.length }) : placeholder;
 
   const confirm = (selection: GroupSelection, picked: GroupOption[]) => {

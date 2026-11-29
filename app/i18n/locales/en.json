@@ -10,6 +10,7 @@
     "edit": "Edit",
     "search": "Search",
     "noResults": "No results found",
+    "searchFailed": "Search failed. Please try again.",
     "retry": "Retry",
     "back": "Back",
     "share": "Share",
@@ -492,6 +493,7 @@
     "loadFailed": "Could not load the recordings.",
     "openFailed": "Could not play the recording.",
     "downloadFailed": "Could not download the recording.",
+    "shareUnavailable": "Sharing files is not available on this device.",
     "deleteFailed": "Could not delete the recording.",
     "sizeMb": "{{value}} MB",
     "sizeGb": "{{value}} GB"
@@ -590,6 +592,7 @@
     "paid": "Paid",
     "price": "Price",
     "enterPrice": "Enter a price for this session.",
+    "groupsRequired": "Choose at least one group.",
     "enterPricePlaceholder": "Enter price...",
     "paymentProofRequired": "Payment Proof Required",
     "paymentTransactionId": "Transaction ID",
@@ -2262,6 +2265,7 @@
   "groupPicker": {
     "subGroup": "Sub-group",
     "selectedCount": "{{count}} selected",
-    "clear": "Clear selection"
+    "clear": "Clear selection",
+    "typeForMore": "Type to search for more groups."
   }
 }

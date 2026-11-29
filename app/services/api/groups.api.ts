@@ -12,7 +12,7 @@ import type {
 } from '../../types/group.types';
 import type { PaginatedResponse } from '../../types/api.types';
 
-const GROUP_LOOKUP_SIZE = 10;
+export const GROUP_LOOKUP_SIZE = 10;
 const DEFAULT_CRON = '*/20 * * * *';
 const MULTIPART = { headers: { 'Content-Type': 'multipart/form-data' } };
 

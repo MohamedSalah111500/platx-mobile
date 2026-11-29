@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '../../theme/ThemeProvider';
 import { useRTL } from '../../i18n/RTLProvider';
@@ -32,19 +32,26 @@ export function ResultsFilter({
   const [group, setGroup] = useState<GroupSelection>(EMPTY_GROUP_SELECTION);
   const [from, setFrom] = useState<string | null>(null);
   const [to, setTo] = useState<string | null>(null);
+  const [datesKey, setDatesKey] = useState(0);
+  const lastEmitted = useRef('{}');
 
   const hasGroup = fields.includes(RESULTS_FILTER_FIELD.Group);
   const hasPeriod = fields.includes(RESULTS_FILTER_FIELD.Period);
   const hasGroupChoice = group.groupIds.length > 0 || group.subGroupIds.length > 0;
   const active = hasGroupChoice || !!from || !!to;
 
-  const emit = (next: { group: GroupSelection; from: string | null; to: string | null }) =>
-    onChange({
+  const emit = (next: { group: GroupSelection; from: string | null; to: string | null }) => {
+    const value: ResultsFilterValue = {
       groupId: next.group.groupIds[0] ?? null,
       subGroupId: next.group.subGroupIds[0] ?? null,
       from: dayStartIso(next.from),
       to: dayEndIso(next.to),
-    });
+    };
+    const signature = JSON.stringify(Object.fromEntries(Object.entries(value).filter(([, v]) => v != null)));
+    if (signature === lastEmitted.current) return;
+    lastEmitted.current = signature;
+    onChange(value);
+  };
 
   const changeGroup = (value: GroupSelection) => {
     setGroup(value);
@@ -65,6 +72,7 @@ export function ResultsFilter({
     setGroup(EMPTY_GROUP_SELECTION);
     setFrom(null);
     setTo(null);
+    setDatesKey((k) => k + 1);
     emit({ group: EMPTY_GROUP_SELECTION, from: null, to: null });
   };
 
@@ -92,7 +100,7 @@ export function ResultsFilter({
             />
           ) : null}
           {hasPeriod ? (
-            <View style={styles.dates}>
+            <View key={datesKey} style={styles.dates}>
               <View style={styles.date}>
                 <DateField label={t('resultsFilter.from')} value={from} onChange={changeFrom} earliestYear={earliestYear} clearable />
               </View>

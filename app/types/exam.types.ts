@@ -61,7 +61,6 @@ export interface ExamStudentResult {
   maxPossibleScore: number;
   percentage: number;
   hasPendingReview: boolean;
-  success: boolean;
 }
 
 export interface OnlineExamListItem {
@@ -75,6 +74,7 @@ export interface OnlineExamListItem {
   isAnswered?: boolean;
   isAutoCorrect?: boolean;
   isShowCorrectAnswers?: boolean;
+  passMark?: number | null;
   createdAt?: string;
 }
 

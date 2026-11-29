@@ -10,6 +10,7 @@ import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { Spinner } from '../../components/ui/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorRetry } from '../../components/ui/ErrorRetry';
+import { ErrorBanner } from '../../components/ui/ErrorBanner';
 import { SearchBar } from '../../components/ui/SearchBar';
 import { ResultsFilter } from '../../components/ui/ResultsFilter';
 import type { ResultsFilterValue } from '../../utils/resultsFilter';
@@ -43,28 +44,40 @@ export default function HomeworkSubmissionsScreen({ navigation, route }: Props) 
   const [term, setTerm] = useState('');
   const [filter, setFilter] = useState<ResultsFilterValue>({});
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const requestId = useRef(0);
+  const shownQuery = useRef<string | null>(null);
 
   const load = useCallback(
     async (pageNum: number, mode: 'initial' | 'more' | 'refresh' = 'initial') => {
+      const id = ++requestId.current;
+      const query = JSON.stringify({ filter, term });
+      setError(null);
+      if (mode === 'initial') {
+        setLoading(true);
+        if (query !== shownQuery.current) setItems([]);
+      }
+      if (mode === 'more') setLoadingMore(true);
       try {
-        setError(null);
-        if (mode === 'initial') setLoading(true);
-        if (mode === 'more') setLoadingMore(true);
         const res = await homeworkApi.getSubmissionsForReview(homeworkId, {
           ...filter,
           search: term,
           page: pageNum,
           size: PAGE_SIZE,
         });
+        if (id !== requestId.current) return;
+        shownQuery.current = query;
         setItems(prev => (pageNum === 1 ? res.items : [...prev, ...res.items]));
         setTotalCount(res.totalCount);
         setPage(pageNum);
       } catch (err: any) {
+        if (id !== requestId.current) return;
         setError(err?.userMessage || t('homework.failedToLoad'));
       } finally {
-        setLoading(false);
-        setLoadingMore(false);
-        setRefreshing(false);
+        if (id === requestId.current) {
+          setLoading(false);
+          setLoadingMore(false);
+          setRefreshing(false);
+        }
       }
     },
     [homeworkId, filter, term, t]
@@ -87,7 +100,7 @@ export default function HomeworkSubmissionsScreen({ navigation, route }: Props) 
   };
 
   const onEndReached = () => {
-    if (loading || loadingMore || items.length >= totalCount) return;
+    if (loading || loadingMore || refreshing || items.length >= totalCount) return;
     load(page + 1, 'more');
   };
 
@@ -148,6 +161,7 @@ export default function HomeworkSubmissionsScreen({ navigation, route }: Props) 
       <View style={styles.toolbar}>
         <SearchBar value={search} onChangeText={onSearch} placeholder={t('resultsFilter.searchStudent')} />
         <ResultsFilter onChange={setFilter} />
+        {error && items.length > 0 ? <ErrorBanner message={error} style={styles.banner} /> : null}
       </View>
       {loading && items.length === 0 ? (
         <Spinner />
@@ -167,7 +181,7 @@ export default function HomeworkSubmissionsScreen({ navigation, route }: Props) 
             <EmptyState
               icon={<Ionicons name="people-outline" size={48} color={theme.colors.textMuted} />}
               title={t('homework.noSubmissions')}
-              description={search || filter.groupId || filter.subGroupId || filter.from || filter.to ? t('common.noResults') : t('homework.noSubmissionsMessage')}
+              description={term || filter.groupId || filter.subGroupId || filter.from || filter.to ? t('common.noResults') : t('homework.noSubmissionsMessage')}
             />
           }
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(1, 'refresh'); }} tintColor={theme.colors.primary} />}
@@ -180,6 +194,7 @@ export default function HomeworkSubmissionsScreen({ navigation, route }: Props) 
 const styles = StyleSheet.create({
   container: { flex: 1 },
   toolbar: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, gap: spacing.sm },
+  banner: { marginBottom: 0 },
   listContent: { padding: spacing.lg, gap: spacing.sm, paddingBottom: 40 },
   card: {
     flexDirection: 'row',

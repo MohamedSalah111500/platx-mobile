@@ -30,7 +30,7 @@ var p=v.play();
 if(p&&p.catch){p.catch(function(){if(v.muted)return;v.muted=true;send('muted');v.play().catch(function(){});});}
 };
 v.muted=${muted ? 'true' : 'false'};
-v.src=${JSON.stringify(uri).replace(/</g, '\u003c')};
+v.src=${JSON.stringify(uri).replace(/</g, '\\u003c')};
 </script></body></html>`;
 
 export function StoryVideo({ uri, playing, muted, onEvent }: StoryVideoProps) {

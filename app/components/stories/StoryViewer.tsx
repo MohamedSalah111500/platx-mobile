@@ -39,6 +39,7 @@ import {
 const HOLD_MS = 180;
 const MOVE_CANCELS_HOLD_PX = 10;
 const SWIPE_CLOSE_PX = 90;
+const VIDEO_LOAD_TIMEOUT_MS = 12_000;
 const TAP_START_FRACTION = 0.3;
 
 interface Cursor {
@@ -169,6 +170,12 @@ export function StoryViewer({ authors: initialAuthors, startIndex, canModerate, 
       storiesApi.view(story.id).catch(() => undefined);
     }
   }, [storyKey]);
+
+  useEffect(() => {
+    if (!isVideo || !loading || halted) return;
+    const timer = setTimeout(next, VIDEO_LOAD_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [isVideo, loading, halted, storyKey]);
 
   useEffect(() => {
     if (loading || !author) return;

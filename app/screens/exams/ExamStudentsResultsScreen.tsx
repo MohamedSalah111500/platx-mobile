@@ -10,6 +10,7 @@ import { Avatar } from '../../components/ui/Avatar';
 import { Spinner } from '../../components/ui/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorRetry } from '../../components/ui/ErrorRetry';
+import { ErrorBanner } from '../../components/ui/ErrorBanner';
 import { SearchBar } from '../../components/ui/SearchBar';
 import { ResultsFilter } from '../../components/ui/ResultsFilter';
 import { spacing, borderRadius } from '../../theme/spacing';
@@ -26,7 +27,7 @@ const PAGE_SIZE = 20;
 const SEARCH_DEBOUNCE_MS = 400;
 
 export default function ExamStudentsResultsScreen({ navigation, route }: Props) {
-  const { examId, examName } = route.params;
+  const { examId, examName, passMark } = route.params;
   const { theme } = useTheme();
   const { t, isRTL } = useRTL();
   const [items, setItems] = useState<ExamStudentResult[]>([]);
@@ -40,28 +41,40 @@ export default function ExamStudentsResultsScreen({ navigation, route }: Props) 
   const [term, setTerm] = useState('');
   const [filter, setFilter] = useState<ResultsFilterValue>({});
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const requestId = useRef(0);
+  const shownQuery = useRef<string | null>(null);
 
   const load = useCallback(
     async (pageNum: number, mode: 'initial' | 'more' | 'refresh' = 'initial') => {
+      const id = ++requestId.current;
+      const query = JSON.stringify({ filter, term });
+      setError(null);
+      if (mode === 'initial') {
+        setLoading(true);
+        if (query !== shownQuery.current) setItems([]);
+      }
+      if (mode === 'more') setLoadingMore(true);
       try {
-        setError(null);
-        if (mode === 'initial') setLoading(true);
-        if (mode === 'more') setLoadingMore(true);
         const res = await examApi.getAllStudentsResults(examId, {
           ...filter,
           search: term,
           page: pageNum,
           size: PAGE_SIZE,
         });
+        if (id !== requestId.current) return;
+        shownQuery.current = query;
         setItems(prev => (pageNum === 1 ? res.items : [...prev, ...res.items]));
         setTotalCount(res.totalCount);
         setPage(pageNum);
       } catch (err: any) {
+        if (id !== requestId.current) return;
         setError(err?.userMessage || t('exams.failedToLoadResults'));
       } finally {
-        setLoading(false);
-        setLoadingMore(false);
-        setRefreshing(false);
+        if (id === requestId.current) {
+          setLoading(false);
+          setLoadingMore(false);
+          setRefreshing(false);
+        }
       }
     },
     [examId, filter, term, t]
@@ -82,13 +95,17 @@ export default function ExamStudentsResultsScreen({ navigation, route }: Props) 
   };
 
   const onEndReached = () => {
-    if (loading || loadingMore || items.length >= totalCount) return;
+    if (loading || loadingMore || refreshing || items.length >= totalCount) return;
     load(page + 1, 'more');
   };
 
   const statusMeta = (item: ExamStudentResult) => {
     if (item.hasPendingReview) return { label: t('examResults.pending'), color: theme.colors.info };
-    return item.success
+    const passed =
+      passMark != null && passMark > 0 && passMark <= item.maxPossibleScore
+        ? item.totalScore >= passMark
+        : item.percentage >= 50;
+    return passed
       ? { label: t('examResults.passed'), color: theme.colors.success }
       : { label: t('examResults.failed'), color: theme.colors.danger };
   };
@@ -143,6 +160,7 @@ export default function ExamStudentsResultsScreen({ navigation, route }: Props) 
             {t('examResults.count', { count: totalCount })}
           </Text>
         ) : null}
+        {error && items.length > 0 ? <ErrorBanner message={error} style={styles.banner} /> : null}
       </View>
       {loading && items.length === 0 ? (
         <Spinner />
@@ -184,6 +202,7 @@ export default function ExamStudentsResultsScreen({ navigation, route }: Props) 
 const styles = StyleSheet.create({
   container: { flex: 1 },
   toolbar: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, gap: spacing.sm },
+  banner: { marginBottom: 0 },
   summary: { fontSize: fontSize.sm, fontFamily: 'Cairo_500Medium', textAlign: 'left' },
   listContent: { padding: spacing.lg, gap: spacing.sm, paddingBottom: 40 },
   card: { flexDirection: 'row', alignItems: 'center', borderRadius: 12, padding: spacing.md, gap: spacing.sm },

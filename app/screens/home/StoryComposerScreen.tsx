@@ -57,23 +57,30 @@ export default function StoryComposerScreen({ navigation }: Props) {
 
   const pick = async () => {
     if (uploading) return;
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images', 'videos'],
-      quality: 0.9,
-      videoExportPreset: ImagePicker.VideoExportPreset.H264_1280x720,
-      videoMaxDuration: STORY_LIMITS.videoSeconds,
-      preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
-    });
+    let result: ImagePicker.ImagePickerResult;
+    try {
+      result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images', 'videos'],
+        quality: 0.9,
+        videoExportPreset: ImagePicker.VideoExportPreset.H264_1280x720,
+        videoMaxDuration: STORY_LIMITS.videoSeconds,
+        preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
+      });
+    } catch {
+      setError(t('stories.failed'));
+      return;
+    }
     if (result.canceled || !result.assets?.length) return;
     const asset = result.assets[0];
-    const type = mediaTypeOf(asset);
+    const reencoded = Platform.OS === 'android' && asset.type !== 'video';
+    const type = reencoded ? 'image/jpeg' : mediaTypeOf(asset);
     const isVideo = VIDEO_TYPES.includes(type);
     setError(null);
     if (!isVideo && !IMAGE_TYPES.includes(type)) {
       setError(t('stories.errType'));
       return;
     }
-    if (asset.fileSize && asset.fileSize > (isVideo ? STORY_LIMITS.videoBytes : STORY_LIMITS.imageBytes)) {
+    if (!reencoded && asset.fileSize && asset.fileSize > (isVideo ? STORY_LIMITS.videoBytes : STORY_LIMITS.imageBytes)) {
       setError(t(isVideo ? 'stories.errVideoSize' : 'stories.errImageSize'));
       return;
     }
@@ -85,7 +92,7 @@ export default function StoryComposerScreen({ navigation }: Props) {
     const extension = type.split('/')[1] === 'jpeg' ? 'jpg' : type.split('/')[1];
     setMedia({
       uri: asset.uri,
-      name: asset.fileName || `story-${Date.now()}.${extension}`,
+      name: reencoded || !asset.fileName ? `story-${Date.now()}.${extension}` : asset.fileName,
       type,
       isVideo,
       durationSeconds: Math.min(Math.round(seconds), STORY_LIMITS.videoSeconds),

@@ -58,6 +58,10 @@ export default function CreateLiveScreen({ navigation }: Props) {
         return;
       }
     }
+    if (!sendToAll && !audience.groupIds.length && !audience.subGroupIds.length) {
+      Alert.alert(t('common.validation'), t('live.groupsRequired'));
+      return;
+    }
     if (isPaid && (!price.trim() || Number(price) <= 0)) {
       Alert.alert(t('common.validation'), t('live.enterPrice'));
       return;

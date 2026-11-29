@@ -31,7 +31,7 @@ type Props = NativeStackScreenProps<ProfileStackParamList, 'LiveSessions'>;
 
 export default function LiveSessionsListScreen({ navigation }: Props) {
   const { theme } = useTheme();
-  const { user, can, isStudent } = useAuth();
+  const { user, can, canModule, isStudent } = useAuth();
   const { t, isRTL } = useRTL();
   const [sessions, setSessions] = useState<LiveSession[]>([]);
   const [loading, setLoading] = useState(true);
@@ -264,12 +264,14 @@ export default function LiveSessionsListScreen({ navigation }: Props) {
         rightElement={
           can('LIVE_CREATE') ? (
             <View style={styles.headerActions}>
-              <Button
-                title={t('liveRecordings.title')}
-                onPress={() => navigation.navigate('LiveRecordings')}
-                size="small"
-                variant="secondary"
-              />
+              {canModule('Live', 'view') ? (
+                <Button
+                  title={t('liveRecordings.title')}
+                  onPress={() => navigation.navigate('LiveRecordings')}
+                  size="small"
+                  variant="secondary"
+                />
+              ) : null}
               <Button
                 title={t('live.create')}
                 onPress={() => navigation.navigate('CreateLive')}

@@ -32,14 +32,14 @@ export function useDraftAutosave<T>({ payload, enabled, paused, send }: Options<
   enabledRef.current = enabled;
   pausedRef.current = paused;
 
-  const flush = useCallback(function flushDraft() {
-    if (!enabledRef.current || pausedRef.current || haltedRef.current || rejectedRef.current) return;
+  const flush = useCallback(function flushDraft(force = false) {
+    if (!enabledRef.current || (pausedRef.current && !force) || haltedRef.current || rejectedRef.current) return;
     if (inFlightRef.current) {
       if (!queuedRef.current) {
         queuedRef.current = true;
         inFlightRef.current.then(() => {
           queuedRef.current = false;
-          flushDraft();
+          flushDraft(force);
         });
       }
       return;
@@ -63,18 +63,18 @@ export function useDraftAutosave<T>({ payload, enabled, paused, send }: Options<
   useEffect(() => {
     if (!enabled) return;
     savedRef.current = JSON.stringify(payloadRef.current);
-    const timer = setInterval(flush, INTERVAL_MS);
+    const timer = setInterval(() => flush(), INTERVAL_MS);
     return () => clearInterval(timer);
   }, [enabled, flush]);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', state => {
-      if (state === 'background' || state === 'inactive') flush();
+      if (state === 'background' || state === 'inactive') flush(true);
     });
     return () => sub.remove();
   }, [flush]);
 
-  useFocusEffect(useCallback(() => flush, [flush]));
+  useFocusEffect(useCallback(() => () => flush(true), [flush]));
 
   const halt = useCallback(async () => {
     haltedRef.current = true;
@@ -82,7 +82,10 @@ export function useDraftAutosave<T>({ payload, enabled, paused, send }: Options<
   }, []);
 
   const resume = useCallback((saved?: T) => {
-    if (saved !== undefined) savedRef.current = JSON.stringify(saved);
+    if (saved !== undefined) {
+      savedRef.current = JSON.stringify(saved);
+      rejectedRef.current = false;
+    }
     haltedRef.current = false;
   }, []);
 

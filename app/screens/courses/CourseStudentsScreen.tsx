@@ -30,6 +30,11 @@ const PAGE_SIZE = 20;
 const SEARCH_DEBOUNCE_MS = 600;
 const SEARCH_MIN_CHARS = 2;
 const MAX_STUDENTS_PER_ADD = 50;
+
+const listTerm = (text: string) => {
+  const term = text.trim();
+  return term.length >= SEARCH_MIN_CHARS ? term : '';
+};
 const STATUS_FILTERS: { value: number | null; label: string }[] = [
   { value: null, label: 'courseManage.history.all' },
   { value: ENROLLMENT_STATUS.Active, label: 'courseStudents.status.active' },
@@ -80,7 +85,7 @@ export default function CourseStudentsScreen({ navigation, route }: Props) {
   }, [courseId, status, t]);
 
   useEffect(() => {
-    load(1, search.trim());
+    load(1, listTerm(search));
   }, [load]);
 
   const onSearch = (text: string) => {
@@ -94,7 +99,7 @@ export default function CourseStudentsScreen({ navigation, route }: Props) {
   const hasMore = items.length < totalCount;
   const onEndReached = () => {
     if (loading || loadingMore || !hasMore) return;
-    load(page + 1, search.trim(), 'more');
+    load(page + 1, listTerm(search), 'more');
   };
 
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -116,7 +121,7 @@ export default function CourseStudentsScreen({ navigation, route }: Props) {
       const res = await coursesApi.addCourseStudents(courseId, studentIds);
       setPicking(false);
       Alert.alert(t('common.success'), res?.message || t('courseStudents.add.success'));
-      load(1, search.trim());
+      load(1, listTerm(search));
     } catch (err: any) {
       Alert.alert(t('common.error'), err?.userMessage || t('courseStudents.add.failed'));
     }
@@ -127,7 +132,7 @@ export default function CourseStudentsScreen({ navigation, route }: Props) {
     try {
       const res = await coursesApi.removeEnrollment(item.id);
       Alert.alert(t('common.success'), res?.message || t('courseStudents.remove.success'));
-      load(1, search.trim());
+      load(1, listTerm(search));
     } catch (err: any) {
       Alert.alert(t('common.error'), err?.userMessage || t('courseStudents.remove.failed'));
     } finally {
@@ -250,7 +255,7 @@ export default function CourseStudentsScreen({ navigation, route }: Props) {
       {loading ? (
         <Spinner />
       ) : error ? (
-        <ErrorRetry message={error} onRetry={() => load(1, search.trim())} />
+        <ErrorRetry message={error} onRetry={() => load(1, listTerm(search))} />
       ) : (
         <FlatList
           data={items}
@@ -260,7 +265,7 @@ export default function CourseStudentsScreen({ navigation, route }: Props) {
           ItemSeparatorComponent={() => <View style={{ height: spacing.md }} />}
           onEndReached={onEndReached}
           onEndReachedThreshold={0.4}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(1, search.trim(), 'refresh')} tintColor={theme.colors.primary} colors={[theme.colors.primary]} progressBackgroundColor={theme.colors.card} />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(1, listTerm(search), 'refresh')} tintColor={theme.colors.primary} colors={[theme.colors.primary]} progressBackgroundColor={theme.colors.card} />}
           ListEmptyComponent={<EmptyState title={t('courseStudents.empty')} message={search ? t('common.noResults') : t('courseStudents.emptyHint')} />}
           ListFooterComponent={loadingMore ? <Spinner size="small" /> : null}
           showsVerticalScrollIndicator={false}

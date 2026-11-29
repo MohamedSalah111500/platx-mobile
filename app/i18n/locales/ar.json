@@ -10,6 +10,7 @@
     "edit": "تعديل",
     "search": "بحث",
     "noResults": "لا توجد نتائج",
+    "searchFailed": "تعذّر إجراء البحث، يُرجى المحاولة مرة أخرى.",
     "retry": "إعادة المحاولة",
     "back": "رجوع",
     "share": "مشاركة",
@@ -512,6 +513,7 @@
     "loadFailed": "تعذّر تحميل التسجيلات.",
     "openFailed": "تعذّر تشغيل التسجيل.",
     "downloadFailed": "تعذّر تحميل التسجيل.",
+    "shareUnavailable": "مشاركة الملفات غير متاحة على هذا الجهاز.",
     "deleteFailed": "تعذّر حذف التسجيل.",
     "sizeMb": "{{value}} ميجابايت",
     "sizeGb": "{{value}} جيجابايت"
@@ -610,6 +612,7 @@
     "paid": "مدفوعة",
     "price": "السعر",
     "enterPrice": "من فضلك أدخل سعر الجلسة.",
+    "groupsRequired": "اختر مجموعة واحدة على الأقل.",
     "enterPricePlaceholder": "أدخل السعر...",
     "paymentProofRequired": "مطلوب إثبات الدفع",
     "paymentTransactionId": "رقم عملية التحويل",
@@ -2282,6 +2285,7 @@
   "groupPicker": {
     "subGroup": "مجموعة فرعية",
     "selectedCount": "{{count}} محدَّدة",
-    "clear": "إلغاء الاختيار"
+    "clear": "إلغاء الاختيار",
+    "typeForMore": "اكتب للبحث عن مجموعات أخرى."
   }
 }

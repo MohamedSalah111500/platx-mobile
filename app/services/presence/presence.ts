@@ -25,12 +25,20 @@ const canTrack = (): boolean => {
   return Array.isArray(roles) && roles.some((role) => TRACKED_ROLES.includes(String(role).toLowerCase()));
 };
 
+useAuthStore.subscribe((state, previous) => {
+  if (state.user?.userId === previous.user?.userId) return;
+  states.clear();
+  fetchedAt.clear();
+  pending.clear();
+});
+
 const notify = () => listeners.forEach((listener) => listener());
 
 const fetchBatch = async (ids: string[]) => {
   try {
     const { data } = await apiClient.get<UserPresence[]>(PRESENCE_URLS.GET, {
       params: { userIds: ids },
+      silent: true,
       paramsSerializer: { indexes: null },
     });
     (Array.isArray(data) ? data : []).forEach((row) => states.set(row.userId.toLowerCase(), row));

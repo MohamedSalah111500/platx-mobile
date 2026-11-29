@@ -185,7 +185,7 @@ export default function ProfileScreen({ navigation }: Props) {
       label: t('live.title'),
       onPress: () => navigation.navigate('LiveSessions'),
     });
-    if (!isStudent) {
+    if (!isStudent && canModule('Live', 'view')) {
       generalMenuItems.push({
         iconName: 'film',
         iconBg: theme.colors.primaryLight,
