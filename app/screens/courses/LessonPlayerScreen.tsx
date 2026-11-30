@@ -329,7 +329,7 @@ export default function LessonPlayerScreen({ navigation, route }: Props) {
   // BunnyPlayer: fetch playback token, fall back to the plain URL if it fails.
   useEffect(() => {
     let cancelled = false;
-    const PLAYER_PARAMS = 'autoplay=true&muted=false&preload=true&responsive=true';
+    const PLAYER_PARAMS = 'autoplay=true&muted=false&preload=true';
 
     const resolveVideoUrl = async () => {
       if (!lesson) {
@@ -345,7 +345,7 @@ export default function LessonPlayerScreen({ navigation, route }: Props) {
 
       // Bunny video: fetch the signed embed URL.
       if (lesson.libraryId && lesson.videoUrl) {
-        const plain = `https://iframe.mediadelivery.net/embed/${lesson.libraryId}/${lesson.videoUrl}`;
+        const plain = `https://player.mediadelivery.net/embed/${lesson.libraryId}/${lesson.videoUrl}`;
         setVideoResolving(true);
         try {
           const res = await coursesApi.getVideoPlaybackToken(lesson.videoUrl);
