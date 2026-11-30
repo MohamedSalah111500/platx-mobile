@@ -1,4 +1,5 @@
 export { Button } from './Button';
+export { WorkRemovalSheet } from './WorkRemovalSheet';
 export { Input } from './Input';
 export { Card } from './Card';
 export { Avatar } from './Avatar';

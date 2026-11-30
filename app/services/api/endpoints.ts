@@ -397,6 +397,7 @@ export const EXAM_URLS = {
   GET_FOR_STUDENT: (id: number) =>
     `${BASE}api/OnlineExam/GetOnlineExamByIdForStuden/${id}`,
   DELETE: (id: number) => `${BASE}api/OnlineExam/${id}`,
+  DELETE_IMPACT: (id: number) => `${BASE}api/OnlineExam/${id}/delete-impact`,
   CREATE: `${BASE}api/OnlineExam`,
   SUBMIT: `${BASE}api/OnlineExam/SubmitOnlineExamAsync`,
   GET_RESULTS: (examId: number, studentId: number) =>

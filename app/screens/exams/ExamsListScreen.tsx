@@ -22,6 +22,7 @@ import { Spinner } from '../../components/ui/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorRetry } from '../../components/ui/ErrorRetry';
 import { Badge } from '../../components/ui/Badge';
+import { WorkRemovalSheet } from '../../components/ui/WorkRemovalSheet';
 import { spacing } from '../../theme/spacing';
 import { fontSize, typography, buttonLineHeight } from '../../theme/typography';
 import { examApi } from '../../services/api/exam.api';
@@ -46,6 +47,8 @@ export default function ExamsListScreen({ navigation }: Props) {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const loadingMoreRef = useRef(false);
+  const [examWithResults, setExamWithResults] = useState<{ exam: OnlineExamListItem; students: number } | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadExams = useCallback(async (p = 1, refresh = false) => {
     try {
@@ -106,26 +109,44 @@ export default function ExamsListScreen({ navigation }: Props) {
     }
   };
 
-  const handleDeleteExam = (exam: OnlineExamListItem) => {
+  const deleteExam = async (exam: OnlineExamListItem) => {
+    try {
+      await examApi.deleteExam(exam.id);
+      setExams(prev => prev.filter(e => e.id !== exam.id));
+    } catch (err: any) {
+      Alert.alert(t('common.error'), err?.userMessage || t('exams.deleteFailed'));
+    }
+  };
+
+  const confirmPlainDelete = (exam: OnlineExamListItem) => {
     Alert.alert(
       t('exams.deleteExam'),
       t('exams.deleteExamConfirm'),
       [
         { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('common.delete'),
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await examApi.deleteExam(exam.id);
-              setExams(prev => prev.filter(e => e.id !== exam.id));
-            } catch (err: any) {
-              Alert.alert(t('common.error'), err?.userMessage || t('exams.deleteFailed'));
-            }
-          },
-        },
+        { text: t('common.delete'), style: 'destructive', onPress: () => deleteExam(exam) },
       ],
     );
+  };
+
+  const handleDeleteExam = async (exam: OnlineExamListItem) => {
+    let students: number;
+    try {
+      students = await examApi.getDeleteImpact(exam.id);
+    } catch (err: any) {
+      Alert.alert(t('common.error'), err?.userMessage || t('exams.deleteFailed'));
+      return;
+    }
+    if (students > 0) setExamWithResults({ exam, students });
+    else confirmPlainDelete(exam);
+  };
+
+  const deleteExamWithResults = async () => {
+    if (!examWithResults) return;
+    setDeleting(true);
+    await deleteExam(examWithResults.exam);
+    setDeleting(false);
+    setExamWithResults(null);
   };
 
   const handleShareExam = async (exam: OnlineExamListItem) => {
@@ -283,6 +304,17 @@ export default function ExamsListScreen({ navigation }: Props) {
           onEndReachedThreshold={0.3}
         />
       )}
+      <WorkRemovalSheet
+        visible={!!examWithResults}
+        title={t('exams.deleteWithResultsTitle')}
+        message={t('exams.deleteWithResultsMessage', { count: examWithResults?.students ?? 0 })}
+        acknowledgeLabel={t('exams.deleteWithResultsAcknowledge')}
+        confirmLabel={t('exams.deletePermanently')}
+        cancelLabel={t('common.cancel')}
+        busy={deleting}
+        onConfirm={deleteExamWithResults}
+        onClose={() => setExamWithResults(null)}
+      />
     </SafeAreaView>
   );
 }

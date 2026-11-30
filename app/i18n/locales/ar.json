@@ -947,6 +947,10 @@
     "deleteExam": "حذف الاختبار",
     "deleteExamConfirm": "هل أنت متأكد من حذف هذا الاختبار؟",
     "deleteFailed": "فشل حذف الاختبار.",
+    "deleteWithResultsTitle": "حذف هذا الاختبار ونتائجه؟",
+    "deleteWithResultsMessage": "عدد الطلاب الذين بدأوا الحل أو سلّموه: {{count}}. سيؤدي الحذف إلى إزالة إجاباتهم ودرجاتهم وإشعاراتهم نهائيًا، كأنه لم يُسند إليهم من قبل. لا يمكن التراجع عن هذا الإجراء.",
+    "deleteWithResultsAcknowledge": "أُقرّ بأن جميع هذه البيانات ستُحذف نهائيًا.",
+    "deletePermanently": "حذف نهائي",
     "essay": "مقالي",
     "trueFalse": "صح / خطأ",
     "draft": "مسودة"

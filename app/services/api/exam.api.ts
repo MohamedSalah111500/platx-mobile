@@ -56,6 +56,11 @@ export const examApi = {
     await apiClient.delete(EXAM_URLS.DELETE(examId));
   },
 
+  getDeleteImpact: async (examId: number): Promise<number> => {
+    const { data } = await apiClient.get<{ studentsWithWork: number }>(EXAM_URLS.DELETE_IMPACT(examId));
+    return data?.studentsWithWork ?? 0;
+  },
+
   submitExam: async (payload: StudentExamSubmissionPayload): Promise<void> => {
     await apiClient.post(EXAM_URLS.SUBMIT, payload);
   },
