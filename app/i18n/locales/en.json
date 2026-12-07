@@ -2346,6 +2346,12 @@
       "open": "Open"
     },
     "noAbsences": "No absences or lateness in this period.",
+    "mistakes": "Questions answered wrongly",
+    "mistakesHint": "Weakest exams first, up to {{max}} questions.",
+    "mistakeAnswer": "Their answer: {{value}}",
+    "mistakeCorrect": "Correct answer: {{value}}",
+    "mistakeNoAnswer": "No answer",
+    "listSeparator": ", ",
     "absent": "Absent",
     "late": "Late",
     "exportTitle": "Export and share the report",

@@ -17,6 +17,15 @@ export const REPORT_ATTENDANCE_STATUS = { Late: 2, Absent: 3 } as const;
 export type ReportAttendanceStatus = (typeof REPORT_ATTENDANCE_STATUS)[keyof typeof REPORT_ATTENDANCE_STATUS];
 
 export const MAX_REPORTS_PER_STUDENT = 10;
+export const MAX_REPORT_MISTAKES = 20;
+
+export interface StudentReportMistake {
+  examId: number;
+  examTitle: string;
+  question: string;
+  studentAnswer: string[];
+  correctAnswer: string[];
+}
 export const REPORT_POLL_INTERVAL_MS = 5000;
 export const REPORT_MAX_POLLS = 120;
 
@@ -60,6 +69,7 @@ export interface StudentReportData {
     strongest: StudentReportExamRow[];
     items: StudentReportExamRow[];
     missedItems: { examId: number; title: string; date: string }[];
+    mistakes?: StudentReportMistake[] | null;
   };
   homework: {
     assigned: number;

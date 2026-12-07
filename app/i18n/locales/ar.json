@@ -2366,6 +2366,12 @@
       "open": "مفتوح"
     },
     "noAbsences": "لا يوجد غياب أو تأخير في هذه الفترة.",
+    "mistakes": "الأسئلة التي أخطأ فيها",
+    "mistakesHint": "من الامتحانات الأضعف أولًا، بحد أقصى {{max}} سؤالًا.",
+    "mistakeAnswer": "إجابته: {{value}}",
+    "mistakeCorrect": "الإجابة الصحيحة: {{value}}",
+    "mistakeNoAnswer": "لم يُجب",
+    "listSeparator": "، ",
     "absent": "غائب",
     "late": "متأخر",
     "exportTitle": "تصدير التقرير ومشاركته",

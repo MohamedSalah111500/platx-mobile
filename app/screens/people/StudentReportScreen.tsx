@@ -19,6 +19,7 @@ import { fontSize } from '../../theme/typography';
 import { parseServerDate } from '../../utils/date';
 import { studentReportsApi } from '../../services/api/studentReports.api';
 import {
+  MAX_REPORT_MISTAKES,
   REPORT_ATTENDANCE_STATUS,
   REPORT_EXAM_RESULT,
   REPORT_HOMEWORK_STATUS,
@@ -286,6 +287,27 @@ export default function StudentReportScreen({ navigation, route }: Props) {
           </Card>
         ) : null}
 
+        {data.exams.mistakes?.length ? (
+          <Card>
+            <Text style={styles.sectionTitle}>{t('studentReport.mistakes')}</Text>
+            <Text style={styles.muted}>{t('studentReport.mistakesHint', { max: MAX_REPORT_MISTAKES })}</Text>
+            {data.exams.mistakes.map((mistake, index) => (
+              <View key={index} style={[styles.line, { borderColor: theme.colors.divider }]}>
+                <Text style={styles.small}>{mistake.examTitle}</Text>
+                <Text style={[styles.body, styles.question]}>{mistake.question}</Text>
+                <Text style={[styles.small, { color: theme.colors.danger }]}>
+                  {t('studentReport.mistakeAnswer', {
+                    value: mistake.studentAnswer.length ? mistake.studentAnswer.join(t('studentReport.listSeparator')) : t('studentReport.mistakeNoAnswer'),
+                  })}
+                </Text>
+                <Text style={[styles.small, { color: theme.colors.success }]}>
+                  {t('studentReport.mistakeCorrect', { value: mistake.correctAnswer.join(t('studentReport.listSeparator')) })}
+                </Text>
+              </View>
+            ))}
+          </Card>
+        ) : null}
+
         <Card>
           <Text style={styles.sectionTitle}>{t('studentReport.sections.homework')}</Text>
           {data.homework.items.length ? (
@@ -394,6 +416,7 @@ function createStyles(theme: any) {
     sectionTitle: { fontSize: fontSize.base, fontFamily: 'Cairo_700Bold', color: theme.colors.text, textAlign: 'left', marginBottom: spacing.xs },
     body: { fontSize: 15, lineHeight: 26, fontFamily: 'Cairo_400Regular', color: theme.colors.text, textAlign: 'left' },
     figure: { fontFamily: 'Cairo_700Bold', color: theme.colors.primary },
+    question: { fontFamily: 'Cairo_600SemiBold' },
     muted: { fontSize: 14, fontFamily: 'Cairo_400Regular', color: theme.colors.textMuted, textAlign: 'left' },
     small: { fontSize: 14, fontFamily: 'Cairo_500Medium', color: theme.colors.textMuted, textAlign: 'left' },
     row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
