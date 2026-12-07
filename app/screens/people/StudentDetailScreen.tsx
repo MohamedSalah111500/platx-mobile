@@ -20,6 +20,8 @@ import { StudentCoursesPanel } from '../../components/people/StudentCoursesPanel
 import { StudentExamsPanel } from '../../components/people/StudentExamsPanel';
 import { StudentWalletPanel } from '../../components/people/StudentWalletPanel';
 import { StudentWhatsAppPanel } from '../../components/people/StudentWhatsAppPanel';
+import { StudentReportPanel } from '../../components/studentReport/StudentReportPanel';
+import { useStudentReportAccess } from '../../hooks/useStudentReportAccess';
 import { InfoList, ActionList, type ActionItem } from '../../components/people/PersonSections';
 import { spacing } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
@@ -32,7 +34,7 @@ import type { ManagedStudent } from '../../types/people.types';
 import type { ProfileStackParamList } from '../../types/navigation.types';
 
 type Props = NativeStackScreenProps<ProfileStackParamList, 'StudentDetail'>;
-type Tab = 'courses' | 'exams' | 'wallet' | 'whatsapp';
+type Tab = 'courses' | 'exams' | 'report' | 'wallet' | 'whatsapp';
 
 export default function StudentDetailScreen({ navigation, route }: Props) {
   const { studentId } = route.params;
@@ -48,6 +50,7 @@ export default function StudentDetailScreen({ navigation, route }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>('courses');
   const [guardianOpen, setGuardianOpen] = useState(false);
+  const reportAccess = useStudentReportAccess();
 
   const load = useCallback(async () => {
     setError(null);
@@ -101,6 +104,7 @@ export default function StudentDetailScreen({ navigation, route }: Props) {
   const tabs: { key: Tab; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
     { key: 'courses', label: t('people.students.courses'), icon: 'book-outline' },
     { key: 'exams', label: t('people.students.exams'), icon: 'document-text-outline' },
+    ...(reportAccess.canView ? [{ key: 'report' as Tab, label: t('studentReport.tab'), icon: 'document-attach-outline' as const }] : []),
     ...(canWallet ? [{ key: 'wallet' as Tab, label: t('people.students.wallet'), icon: 'star-outline' as const }] : []),
     ...(canWhatsApp ? [{ key: 'whatsapp' as Tab, label: t('people.students.whatsapp'), icon: 'logo-whatsapp' as const }] : []),
   ];
@@ -161,6 +165,9 @@ export default function StudentDetailScreen({ navigation, route }: Props) {
             studentId={studentId}
             onOpenResult={(examId) => navigation.navigate('ExamResult', { examId, studentId })}
           />
+        ) : null}
+        {tab === 'report' && reportAccess.canView ? (
+          <StudentReportPanel studentId={studentId} studentName={name} onOpen={(reportId) => navigation.navigate('StudentReport', { reportId })} />
         ) : null}
         {tab === 'wallet' && canWallet ? (
           <StudentWalletPanel studentId={studentId} canEdit={canModule('Wallet', 'edit')} />

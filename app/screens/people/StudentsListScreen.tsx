@@ -13,6 +13,8 @@ import { Avatar } from '../../components/ui/Avatar';
 import { Spinner } from '../../components/ui/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorRetry } from '../../components/ui/ErrorRetry';
+import { StudentReportCreateSheet } from '../../components/studentReport/StudentReportCreateSheet';
+import { useStudentReportAccess } from '../../hooks/useStudentReportAccess';
 import { spacing } from '../../theme/spacing';
 import { fontSize } from '../../theme/typography';
 import { studentsApi } from '../../services/api/students.api';
@@ -47,6 +49,8 @@ export default function StudentsListScreen({ navigation }: Props) {
   const [search, setSearch] = useState('');
   const [everyone, setEveryone] = useState<ManagedStudent[] | null>(null);
   const [searching, setSearching] = useState(false);
+  const [reportFor, setReportFor] = useState<ManagedStudent | null>(null);
+  const reportAccess = useStudentReportAccess();
   const loadedOnce = useRef(false);
 
   const load = useCallback(
@@ -140,7 +144,21 @@ export default function StudentsListScreen({ navigation }: Props) {
         subtitle={subtitle || item.email || null}
         meta={item.groups[0]?.name ?? null}
         leading={<Avatar source={image ? { uri: image } : undefined} name={name} userId={item.userId} dimension={52} radius={16} />}
-        trailing="chevron"
+        trailing={
+          reportAccess.canCreate ? (
+            <TouchableOpacity
+              onPress={() => setReportFor(item)}
+              style={[styles.iconButton, { backgroundColor: theme.colors.background }]}
+              accessibilityRole="button"
+              accessibilityLabel={t('studentReport.createFull')}
+              hitSlop={6}
+            >
+              <Ionicons name="document-attach-outline" size={20} color={theme.colors.primary} />
+            </TouchableOpacity>
+          ) : (
+            'chevron'
+          )
+        }
         onPress={() => navigation.navigate('StudentDetail', { studentId: item.id })}
       />
     );
@@ -191,6 +209,14 @@ export default function StudentsListScreen({ navigation }: Props) {
           showsVerticalScrollIndicator={false}
         />
       )}
+
+      <StudentReportCreateSheet
+        visible={reportFor !== null}
+        studentId={reportFor?.id ?? null}
+        studentName={reportFor ? fullName(reportFor) : undefined}
+        onClose={() => setReportFor(null)}
+        onCreated={(report) => navigation.navigate('StudentReport', { reportId: report.id })}
+      />
     </View>
   );
 }

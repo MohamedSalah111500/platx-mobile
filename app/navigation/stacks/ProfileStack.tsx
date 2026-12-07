@@ -30,6 +30,7 @@ import StudentsListScreen from '../../screens/people/StudentsListScreen';
 import StudentFormScreen from '../../screens/people/StudentFormScreen';
 import StudentDetailScreen from '../../screens/people/StudentDetailScreen';
 import StudentDevicesScreen from '../../screens/people/StudentDevicesScreen';
+import StudentReportScreen from '../../screens/people/StudentReportScreen';
 import StudentsBulkImportScreen from '../../screens/people/StudentsBulkImportScreen';
 import StaffListScreen from '../../screens/people/StaffListScreen';
 import StaffFormScreen from '../../screens/people/StaffFormScreen';
@@ -77,6 +78,7 @@ export default function ProfileStack() {
       <Stack.Screen name="StudentForm" component={StudentFormScreen} />
       <Stack.Screen name="StudentDetail" component={StudentDetailScreen} />
       <Stack.Screen name="StudentDevices" component={StudentDevicesScreen} />
+      <Stack.Screen name="StudentReport" component={StudentReportScreen} />
       <Stack.Screen name="StudentsBulkImport" component={StudentsBulkImportScreen} />
       <Stack.Screen name="StaffList" component={StaffListScreen} />
       <Stack.Screen name="StaffForm" component={StaffFormScreen} />

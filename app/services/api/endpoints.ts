@@ -501,6 +501,14 @@ export const HUB_URLS = {
   LIVE_CLASSROOM: `${BASE}hubs/live-classroom`,
 };
 
+export const STUDENT_REPORT_URLS = {
+  STUDENT: (studentId: number) => `${BASE}api/student-reports/students/${studentId}`,
+  ITEM: (id: number) => `${BASE}api/student-reports/${id}`,
+  ANALYZE: (id: number) => `${BASE}api/student-reports/${id}/analyze`,
+  SEND_WHATSAPP: (id: number) => `${BASE}api/student-reports/${id}/send/whatsapp`,
+  SEND_CHAT: (id: number) => `${BASE}api/student-reports/${id}/send/chat`,
+};
+
 export const REPORTS_URLS = {
   ATTENDANCE: `${BASE}api/Reports/attendance`,
   ATTENDANCE_STUDENTS: (groupId: number) => `${BASE}api/Reports/attendance/${groupId}/students`,

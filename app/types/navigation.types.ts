@@ -179,6 +179,7 @@ export type ProfileStackParamList = {
   StudentForm: { studentId?: number } | undefined;
   StudentDetail: { studentId: number };
   StudentDevices: { studentId: number };
+  StudentReport: { reportId: number };
   StudentsBulkImport: undefined;
   StaffList: undefined;
   StaffForm: { staffId?: number } | undefined;

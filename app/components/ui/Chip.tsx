@@ -26,7 +26,7 @@ function ChipBase({ label, icon, active = false, onPress }: ChipProps) {
       accessibilityState={{ selected: active }}
     >
       {icon ? <Ionicons name={icon} size={18} color={active ? foreground : theme.colors.primary} /> : null}
-      <Text style={[styles.label, { color: foreground }]}>{label}</Text>
+      <Text style={[styles.label, { color: foreground }]} numberOfLines={1}>{label}</Text>
     </TouchableOpacity>
   );
 }
