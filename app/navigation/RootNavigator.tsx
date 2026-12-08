@@ -11,7 +11,7 @@ import { runStartup } from '../bootstrap/startup';
 import { logger } from '../services/logger';
 import type { RootStackParamList } from '../types/navigation.types';
 
-import { navigationRef, navigateToNotifications, openGuardianLink } from './navigationRef';
+import { navigationRef, openGuardianLink, openPushTarget } from './navigationRef';
 import AuthNavigator from './AuthNavigator';
 import MainTabNavigator from './MainTabNavigator';
 import ParentNavigator from './ParentNavigator';
@@ -101,8 +101,8 @@ export default function RootNavigator() {
   }, []);
 
   useEffect(() => {
-    const sub = Notifications.addNotificationResponseReceivedListener(() => {
-      navigateToNotifications();
+    const sub = Notifications.addNotificationResponseReceivedListener((response) => {
+      openPushTarget(response.notification.request.content.data);
     });
     return () => sub.remove();
   }, []);
@@ -136,7 +136,7 @@ export default function RootNavigator() {
     coldStartHandled = true;
     Notifications.getLastNotificationResponseAsync()
       .then((response) => {
-        if (response) navigateToNotifications();
+        if (response) openPushTarget(response.notification.request.content.data);
       })
       .catch(() => {});
   }, [bootstrapped, isAuthenticated, isParent]);

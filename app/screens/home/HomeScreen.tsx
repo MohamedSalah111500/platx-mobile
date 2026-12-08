@@ -40,6 +40,7 @@ import { Chip } from '../../components/ui/Chip';
 import { MediaCard } from '../../components/ui/MediaCard';
 import { HomeStoreSection } from '../../components/store/HomeStoreSection';
 import { StoriesStrip } from '../../components/stories/StoriesStrip';
+import { StudentTodoSection } from '../../components/home/StudentTodoSection';
 import { RowCard } from '../../components/ui/RowCard';
 import { PlayCircle } from '../../components/ui/PlayCircle';
 import { useNotificationsStore } from '../../store/notifications.store';
@@ -83,6 +84,7 @@ export default function HomeScreen({ navigation }: Props) {
   const [reportsSummary, setReportsSummary] = useState<ReportsSummary | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [storeRefreshKey, setStoreRefreshKey] = useState(0);
+  const [todoRefreshKey, setTodoRefreshKey] = useState(0);
   const [initialLoading, setInitialLoading] = useState(true);
   const [searchText, setSearchText] = useState('');
 
@@ -201,12 +203,18 @@ export default function HomeScreen({ navigation }: Props) {
         return;
       }
       loadNews();
-    }, [domain]),
+      if (isStudent) {
+        setTodoRefreshKey((key) => key + 1);
+        fetchUnreadCount();
+      }
+    }, [domain, isStudent, fetchUnreadCount]),
   );
 
   const onRefresh = async () => {
     setRefreshing(true);
     setStoreRefreshKey((key) => key + 1);
+    setTodoRefreshKey((key) => key + 1);
+    if (isStudent) fetchUnreadCount();
     await Promise.all([loadAll(), loadEnrollments()]);
     setRefreshing(false);
   };
@@ -237,6 +245,12 @@ export default function HomeScreen({ navigation }: Props) {
     navigation.getParent()?.navigate('ProfileTab', { screen: 'StoreProduct', params: { productId }, initial: false });
   const openStore = () => navigation.getParent()?.navigate('ProfileTab', { screen: 'StoreShop', initial: false });
   const openCourse = (courseId: number) => navigation.navigate('CourseDetail', { courseId });
+  const openExam = (examId: number) => navigation.navigate('ExamTaking', { examId });
+  const openExamResult = (examId: number) => navigation.navigate('ExamResult', { examId });
+  const openHomework = (homeworkId: number) =>
+    navigation.navigate('Homework', { screen: 'HomeworkDetail', params: { homeworkId }, initial: false } as any);
+  const seeExams = () =>
+    isOn('Exams') ? navigation.getParent()?.navigate('ExamsTab') : navigation.navigate('MyExams');
 
   const coursePrice = (course: Course) => {
     if (course.isFree || course.price === 0) return t('courses.free');
@@ -446,6 +460,19 @@ export default function HomeScreen({ navigation }: Props) {
         </View>
 
         <StoriesStrip refreshKey={storeRefreshKey} onCreate={() => navigation.navigate('StoryComposer')} />
+
+        {isStudent && (
+          <StudentTodoSection
+            refreshKey={todoRefreshKey}
+            onOpenExam={openExam}
+            onOpenExamResult={openExamResult}
+            onOpenHomework={openHomework}
+            onSeeExams={seeExams}
+            onSeeHomework={() => navigation.navigate('Homework')}
+            onSeeResults={() => navigation.navigate('MyExams')}
+            onSeeNotifications={() => navigation.navigate('NotificationsList')}
+          />
+        )}
 
         <Text style={styles.headline}>{t('home.headline')}</Text>
 

@@ -37,6 +37,7 @@ import AttendanceDetailScreen from '../../screens/reports/AttendanceDetailScreen
 import ExamReportDetailScreen from '../../screens/reports/ExamReportDetailScreen';
 import MyExamsScreen from '../../screens/exams/MyExamsScreen';
 import ExamResultScreen from '../../screens/exams/ExamResultScreen';
+import ExamTakingScreen from '../../screens/exams/ExamTakingScreen';
 import { useStackContentStyle } from '../tabBar';
 import HomeworkStack from './HomeworkStack';
 
@@ -81,6 +82,7 @@ export default function HomeStack() {
       <Stack.Screen name="ExamReportDetail" component={ExamReportDetailScreen} />
       <Stack.Screen name="MyExams" component={MyExamsScreen} />
       <Stack.Screen name="ExamResult" component={ExamResultScreen} />
+      <Stack.Screen name="ExamTaking" component={ExamTakingScreen} />
     </Stack.Navigator>
   );
 }

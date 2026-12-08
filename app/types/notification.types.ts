@@ -1,5 +1,11 @@
 export const NOTIFICATION_ENTITY_TYPE = {
   Course: 1,
+  ExamAssigned: 9,
+  HomeworkAssigned: 10,
+  ExamResult: 11,
+  HomeworkResult: 12,
+  News: 13,
+  LessonAdded: 15,
 } as const;
 export type NotificationEntityType = (typeof NOTIFICATION_ENTITY_TYPE)[keyof typeof NOTIFICATION_ENTITY_TYPE];
 

@@ -51,6 +51,12 @@
     "plugins": [
       "@config-plugins/react-native-webrtc",
       [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow PlatX to use Face ID so you can sign in without typing your password."
+        }
+      ],
+      [
         "expo-build-properties",
         {
           "android": {

@@ -17,6 +17,7 @@ import { useNotificationsStore, getNotificationOwnerId } from '../../store/notif
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Spinner } from '../../components/ui/Spinner';
 import { NOTIFICATION_ENTITY_TYPE, type NotificationItem } from '../../types/notification.types';
+import { notificationIcon, notificationRoute } from '../../navigation/notificationTarget';
 import { typography } from '../../theme/typography';
 import { parseServerDate } from '../../utils/date';
 
@@ -64,16 +65,13 @@ export default function NotificationsListScreen() {
     });
   }, [canFetch, role, ownerId]);
 
-  const hasCourseTarget = (item: NotificationItem) =>
-    item.entityType === NOTIFICATION_ENTITY_TYPE.Course && !!item.entityId;
 
   const handleNotificationPress = useCallback(async (item: NotificationItem) => {
     if (!item.isReaded && isStudent) {
       await markAsRead(item.id);
     }
-    if (hasCourseTarget(item)) {
-      navigation.navigate('CourseDetail', { courseId: item.entityId });
-    }
+    const route = notificationRoute(item.entityType, item.entityId);
+    if (route) navigation.navigate(route.name, route.params);
   }, [isStudent, markAsRead, navigation]);
 
   const styles = useMemo(() => createStyles(theme, isDark), [theme, isDark]);
@@ -83,7 +81,9 @@ export default function NotificationsListScreen() {
     const timeAgo = getTimeAgo(date, t);
     // Admin/staff notification DTOs have no IsReaded — render them as read.
     const isUnread = isStudent && !item.isReaded;
-    const isCourse = hasCourseTarget(item);
+    const route = notificationRoute(item.entityType, item.entityId);
+    const icon = notificationIcon(item.entityType);
+    const isCourse = item.entityType === NOTIFICATION_ENTITY_TYPE.Course;
 
     return (
       <TouchableOpacity
@@ -94,7 +94,7 @@ export default function NotificationsListScreen() {
         {/* Icon */}
         <View style={[styles.iconCircle, isUnread && styles.iconCircleUnread]}>
           <Ionicons
-            name={isCourse ? (isUnread ? 'book' : 'book-outline') : (isUnread ? 'notifications' : 'notifications-outline')}
+            name={(isUnread ? icon : `${icon}-outline`) as any}
             size={20}
             color={isUnread ? '#fff' : theme.colors.primary}
           />
@@ -114,9 +114,9 @@ export default function NotificationsListScreen() {
           <Text style={styles.cardBody} numberOfLines={2}>
             {item.body}
           </Text>
-          {isCourse && (
+          {route && (
             <View style={styles.openRow}>
-              <Text style={styles.openText}>{t('notifications.openCourse')}</Text>
+              <Text style={styles.openText}>{isCourse ? t('notifications.openCourse') : t('notifications.open')}</Text>
               <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={14} color={theme.colors.primary} />
             </View>
           )}

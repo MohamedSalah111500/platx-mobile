@@ -12,6 +12,14 @@ import {
   type PushPermission,
 } from '../../services/realtime/pushNotifications';
 import { getAppVersion } from '../../utils/version';
+import {
+  biometricMethodKey,
+  clearSavedLogin,
+  getBiometricKind,
+  getSavedLogin,
+  setPreference,
+  type BiometricKind,
+} from '../../services/auth/biometricLogin';
 import { spacing } from '../../theme/spacing';
 import { typography, fontSize, buttonLineHeight } from '../../theme/typography';
 
@@ -236,6 +244,46 @@ function NotificationsSection() {
         onPress={permission ? handlePress : undefined}
       />
     </SettingsSection>
+  );
+}
+
+export function BiometricSettingRow() {
+  const { t } = useRTL();
+  const { theme } = useTheme();
+  const [kind, setKind] = useState<BiometricKind | null>(null);
+  const [enabled, setEnabled] = useState(false);
+
+  useEffect(() => {
+    Promise.all([getBiometricKind(), getSavedLogin()]).then(([nextKind, saved]) => {
+      setKind(nextKind);
+      setEnabled(!!saved);
+    });
+  }, []);
+
+  if (!kind) return null;
+  const method = t(biometricMethodKey(kind));
+
+  const toggle = async () => {
+    if (enabled) {
+      await clearSavedLogin();
+      await setPreference('declined');
+      setEnabled(false);
+      return;
+    }
+    await setPreference('wanted');
+    Alert.alert(t('biometric.settingTitle', { method }), t('biometric.enableNextLogin', { method }));
+  };
+
+  return (
+    <SettingsRow
+      icon={kind === 'face' ? 'scan' : 'finger-print'}
+      iconBg={theme.colors.primaryLight}
+      iconColor={theme.colors.primary}
+      label={t('biometric.settingTitle', { method })}
+      description={t('biometric.settingHint')}
+      value={enabled ? t('biometric.on') : t('biometric.off')}
+      onPress={toggle}
+    />
   );
 }
 

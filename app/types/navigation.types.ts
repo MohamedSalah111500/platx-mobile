@@ -100,6 +100,7 @@ export type HomeStackParamList = {
   ExamReportDetail: { examId: number; examName: string };
   MyExams: undefined;
   ExamResult: { examId: number };
+  ExamTaking: { examId: number };
 };
 
 export type CoursesStackParamList = {

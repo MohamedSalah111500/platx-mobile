@@ -29,6 +29,7 @@ import type {
   ExternalSignInResponse,
 } from '../types/auth.types';
 import { EXTERNAL_ERROR_CODE, EXTERNAL_OUTCOME, isExternalOutcome } from '../types/auth.types';
+import { clearSavedLogin, rememberPasswordLogin } from '../services/auth/biometricLogin';
 
 interface AuthState {
   user: User | null;
@@ -381,6 +382,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         await startEmailConfirmation(set, payload, responseDomain);
       } else if (!response.requiresTenantSelection && response.authResponse) {
         const { user, domain } = processAuthResponse(response.authResponse, responseDomain);
+        rememberPasswordLogin({ userName: payload.userName, password: payload.password, tenantId: branding?.tenantId });
         await persistAndSetAuth(set, user, response.authResponse.token, domain || undefined, {
           tenantName: branding?.tenantName,
           tenantLogo: branding?.logoUrl,
@@ -445,6 +447,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
           response.authResponse,
           response.domain ?? selected?.domain ?? null
         );
+        rememberPasswordLogin({ userName: pendingCredentials.userName, password: pendingCredentials.password, tenantId });
         await persistAndSetAuth(set, user, response.authResponse.token, domain || undefined, {
           tenantName: selected?.tenantName,
           tenantLogo: selected?.logoUrl,
@@ -561,6 +564,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         if (status !== undefined || attempt === DELETE_ACCOUNT_ATTEMPTS) throw error;
       }
     }
+    await clearSavedLogin();
     // The server already dropped the push token registration.
     await clearSession({ removePushToken: true });
   },

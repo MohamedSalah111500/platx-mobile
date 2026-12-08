@@ -652,7 +652,8 @@
     "minutesAgo": "{{count}}m ago",
     "hoursAgo": "{{count}}h ago",
     "daysAgo": "{{count}}d ago",
-    "openCourse": "Open course"
+    "openCourse": "Open course",
+    "open": "Open"
   },
   "chat": {
     "messageDeleted": "This message was deleted",
@@ -2357,5 +2358,41 @@
     "exportTitle": "Export and share the report",
     "sendWhatsApp": "Send to the parent on WhatsApp",
     "sendChat": "Send to the student in messages"
+  },
+  "studentTodo": {
+    "title": "Your to-do",
+    "exams": "Exams",
+    "homework": "Homework",
+    "newAlerts": "New alerts",
+    "allDone": "Great job! Nothing is due right now.",
+    "loadFailed": "Couldn't load your tasks. Pull down to refresh.",
+    "openNow": "Open now",
+    "startsAt": "Starts {{date}}",
+    "noDeadline": "No deadline",
+    "dueToday": "Due today {{time}}",
+    "dueTomorrow": "Due tomorrow {{time}}",
+    "dueOn": "Due {{date}}",
+    "draftSaved": "Homework — draft saved",
+    "examLabel": "Exam",
+    "homeworkLabel": "Homework",
+    "latestResults": "Your latest results"
+  },
+  "biometric": {
+    "offerTitle": "Quick sign-in",
+    "offerBody": "Use {{method}} to sign in next time without typing your password?",
+    "enable": "Enable",
+    "notNow": "Not now",
+    "faceId": "Face ID",
+    "fingerprint": "fingerprint",
+    "generic": "biometrics",
+    "signInWith": "Sign in with {{method}}",
+    "prompt": "Confirm it's you to sign in",
+    "settingTitle": "Sign in with {{method}}",
+    "settingHint": "Open your account without typing your password",
+    "enableNextLogin": "Sign out and sign in with your password once, and {{method}} sign-in will turn on automatically.",
+    "savedLoginFailed": "Couldn't sign in with the saved details. Please sign in with your password.",
+    "enabled": "{{method}} sign-in is on.",
+    "on": "On",
+    "off": "Off"
   }
 }

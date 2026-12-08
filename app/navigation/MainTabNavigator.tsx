@@ -17,6 +17,7 @@ import ChatStack from './stacks/ChatStack';
 import ExamsStack from './stacks/ExamsStack';
 import ProfileStack from './stacks/ProfileStack';
 import { useOwnModulePermissions } from '../hooks/useOwnModulePermissions';
+import { useBiometricOffer } from '../hooks/useBiometricOffer';
 import { usePlatformAccess, usePlatformAccessStore } from '../store/platformAccess.store';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -93,6 +94,7 @@ function ModernTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
 export default function MainTabNavigator() {
   const { t } = useRTL();
   useOwnModulePermissions();
+  useBiometricOffer();
   const loadAccess = usePlatformAccessStore((s) => s.load);
   const isOn = usePlatformAccess();
 

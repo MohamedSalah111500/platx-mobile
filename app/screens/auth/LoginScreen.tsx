@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -25,6 +25,15 @@ import { ErrorBanner } from '../../components/ui/ErrorBanner';
 import { GradientBackground } from '../../components/ui/GradientBackground';
 import { formFrame } from '../../utils/responsive';
 import { isAppleSignInAvailable } from '../../services/auth/appleAuth';
+import {
+  authenticate,
+  biometricMethodKey,
+  clearSavedLogin,
+  getBiometricKind,
+  getSavedLogin,
+  type BiometricKind,
+  type SavedLogin,
+} from '../../services/auth/biometricLogin';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
@@ -56,16 +65,66 @@ export default function LoginScreen({ navigation }: Props) {
   const [appleLoading, setAppleLoading] = useState(false);
   const [appleAvailable, setAppleAvailable] = useState(false);
 
+  const [savedLogin, setSavedLogin] = useState<SavedLogin | null>(null);
+  const [biometricKind, setBiometricKind] = useState<BiometricKind | null>(null);
+  const [biometricLoading, setBiometricLoading] = useState(false);
+  const biometricBusy = useRef(false);
+
   useEffect(() => {
     isAppleSignInAvailable().then(setAppleAvailable);
   }, []);
 
-  // Navigate to tenant selection when pendingTenants is set
   useEffect(() => {
-    if (pendingTenants && pendingTenants.length > 0) {
+    if (pendingTenants && pendingTenants.length > 0 && !biometricBusy.current) {
       navigation.navigate('TenantSelection');
     }
   }, [pendingTenants, navigation]);
+
+  const forgetSavedLogin = async () => {
+    await clearSavedLogin();
+    setSavedLogin(null);
+    useAuthStore.setState({ error: t('biometric.savedLoginFailed') });
+  };
+
+  const handleBiometricLogin = async (saved: SavedLogin) => {
+    clearError();
+    if (!(await authenticate(t('biometric.prompt'), t('common.cancel')))) return;
+    biometricBusy.current = true;
+    setBiometricLoading(true);
+    try {
+      await login({ userName: saved.userName, password: saved.password });
+      const state = useAuthStore.getState();
+      const tenants = state.pendingTenants ?? [];
+      if (tenants.length > 0 && saved.tenantId && tenants.some((tenant) => tenant.tenantId === saved.tenantId)) {
+        await state.selectTenant(saved.tenantId);
+      }
+      const after = useAuthStore.getState();
+      if (!after.isAuthenticated && !after.pendingTenants?.length && !after.pendingEmailConfirmation) {
+        await forgetSavedLogin();
+      }
+    } catch (error: any) {
+      const status = error?.status ?? error?.response?.status;
+      if (status === 400 || status === 401 || status === 403) await forgetSavedLogin();
+    } finally {
+      biometricBusy.current = false;
+      setBiometricLoading(false);
+      const state = useAuthStore.getState();
+      if (!state.isAuthenticated && state.pendingTenants?.length) navigation.navigate('TenantSelection');
+    }
+  };
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([getBiometricKind(), getSavedLogin()]).then(([kind, saved]) => {
+      if (!active || !kind || !saved) return;
+      setBiometricKind(kind);
+      setSavedLogin(saved);
+      handleBiometricLogin(saved);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Correct credentials but unconfirmed email: verify via OTP (then auto-login).
   useEffect(() => {
@@ -192,6 +251,21 @@ export default function LoginScreen({ navigation }: Props) {
             fullWidth
             size="large"
           />
+
+          {savedLogin && biometricKind && (
+            <TouchableOpacity
+              style={[styles.googleButton, styles.biometricButton, (isLoading || biometricLoading) && { opacity: 0.6 }]}
+              onPress={() => handleBiometricLogin(savedLogin)}
+              disabled={isLoading || biometricLoading}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+            >
+              <Ionicons name={biometricKind === 'face' ? 'scan-outline' : 'finger-print-outline'} size={22} color={theme.colors.primary} />
+              <Text style={styles.googleButtonText}>
+                {t('biometric.signInWith', { method: t(biometricMethodKey(biometricKind)) })}
+              </Text>
+            </TouchableOpacity>
+          )}
 
           <View style={styles.divider}>
             <View style={styles.dividerLine} />
@@ -339,6 +413,9 @@ function createStyles(theme: any) {
     appleButton: {
       width: '100%',
       height: 50,
+    },
+    biometricButton: {
+      marginTop: spacing.md,
     },
     googleButton: {
       minHeight: 50,

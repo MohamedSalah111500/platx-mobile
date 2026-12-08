@@ -2,7 +2,7 @@ import React from 'react';
 import { View, StyleSheet, ScrollView, Alert } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
-import { AppPreferences, LogoutButton, SettingsRow, SettingsSection } from '../../components/settings/SettingsSections';
+import { AppPreferences, BiometricSettingRow, LogoutButton, SettingsRow, SettingsSection } from '../../components/settings/SettingsSections';
 import { useTheme } from '../../theme/ThemeProvider';
 import { useAuth } from '../../hooks/useAuth';
 import { useRTL } from '../../i18n/RTLProvider';
@@ -30,6 +30,7 @@ export default function SettingsScreen({ navigation }: Props) {
         <AppPreferences />
 
         <SettingsSection title={t('settings.account')}>
+          <BiometricSettingRow />
           <SettingsRow
             icon="trash-outline"
             iconBg={theme.colors.danger + '1A'}

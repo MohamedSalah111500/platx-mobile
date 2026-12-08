@@ -672,7 +672,8 @@
     "minutesAgo": "منذ {{count}} دقيقة",
     "hoursAgo": "منذ {{count}} ساعة",
     "daysAgo": "منذ {{count}} يوم",
-    "openCourse": "فتح الكورس"
+    "openCourse": "فتح الكورس",
+    "open": "فتح"
   },
   "chat": {
     "messageDeleted": "تم حذف هذه الرسالة",
@@ -2377,5 +2378,41 @@
     "exportTitle": "تصدير التقرير ومشاركته",
     "sendWhatsApp": "إرسال لولي الأمر عبر واتساب",
     "sendChat": "إرسال للطالب في الرسائل"
+  },
+  "studentTodo": {
+    "title": "مطلوب منك",
+    "exams": "اختبارات",
+    "homework": "واجبات",
+    "newAlerts": "إشعارات جديدة",
+    "allDone": "أحسنت! لا توجد مهام مطلوبة منك الآن.",
+    "loadFailed": "تعذّر تحميل مهامك. اسحب الصفحة للأسفل للتحديث.",
+    "openNow": "متاح الآن",
+    "startsAt": "يبدأ {{date}}",
+    "noDeadline": "بلا موعد نهائي",
+    "dueToday": "آخر موعد اليوم {{time}}",
+    "dueTomorrow": "آخر موعد غدًا {{time}}",
+    "dueOn": "آخر موعد {{date}}",
+    "draftSaved": "واجب — لديك مسودة محفوظة",
+    "examLabel": "اختبار",
+    "homeworkLabel": "واجب",
+    "latestResults": "آخر نتائجك"
+  },
+  "biometric": {
+    "offerTitle": "تسجيل الدخول السريع",
+    "offerBody": "هل تريد استخدام {{method}} لتسجيل الدخول في المرات القادمة دون كتابة كلمة المرور؟",
+    "enable": "تفعيل",
+    "notNow": "ليس الآن",
+    "faceId": "بصمة الوجه",
+    "fingerprint": "البصمة",
+    "generic": "البصمة",
+    "signInWith": "الدخول باستخدام {{method}}",
+    "prompt": "أكّد هويتك لتسجيل الدخول",
+    "settingTitle": "الدخول باستخدام {{method}}",
+    "settingHint": "ادخل إلى حسابك دون كتابة كلمة المرور",
+    "enableNextLogin": "سجّل الخروج ثم ادخل بكلمة المرور مرة واحدة، وسيُفعَّل الدخول باستخدام {{method}} تلقائيًا.",
+    "savedLoginFailed": "تعذّر الدخول بالبيانات المحفوظة. سجّل الدخول بكلمة المرور.",
+    "enabled": "تم تفعيل الدخول باستخدام {{method}}.",
+    "on": "مفعّل",
+    "off": "غير مفعّل"
   }
 }
