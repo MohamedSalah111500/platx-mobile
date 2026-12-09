@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -18,14 +18,33 @@ import NewsPhotoViewerModal from '../../components/news/NewsPhotoViewerModal';
 import { spacing, borderRadius } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
 import { getFullImageUrl } from '../../utils/imageUrl';
+import { newsApi } from '../../services/api/news.api';
+import { useAuth } from '../../hooks/useAuth';
+import { Spinner } from '../../components/ui/Spinner';
 import type { HomeStackParamList } from '../../types/navigation.types';
 
 import { appDateLocale } from '../../utils/dateLocale';
 type Props = NativeStackScreenProps<HomeStackParamList, 'NewsDetail'>;
 
 export default function NewsDetailScreen({ navigation, route }: Props) {
-  const { newsItem } = route.params;
+  const { newsId } = route.params;
+  const { domain } = useAuth();
+  const [newsItem, setNewsItem] = useState(route.params.newsItem);
+  const [loading, setLoading] = useState(!route.params.newsItem);
   const { theme } = useTheme();
+
+  useEffect(() => {
+    if (route.params.newsItem) return;
+    let active = true;
+    newsApi
+      .getAll(1, 30, undefined, domain ?? undefined)
+      .then((res) => active && setNewsItem(res.items.find((item) => item.id === newsId)))
+      .catch(() => {})
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, [newsId, domain, route.params.newsItem]);
   const { t } = useRTL();
   const [photoViewerVisible, setPhotoViewerVisible] = useState(false);
 
@@ -127,6 +146,17 @@ export default function NewsDetailScreen({ navigation, route }: Props) {
     },
     emptyText: { ...typography.body, color: theme.colors.textMuted, textAlign: 'center', marginTop: spacing.md },
   });
+
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.container} edges={['bottom', 'left', 'right']}>
+        <ScreenHeader title={t('news.title')} onBack={() => navigation.goBack()} />
+        <View style={styles.emptyContainer}>
+          <Spinner />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   if (!newsItem) {
     return (

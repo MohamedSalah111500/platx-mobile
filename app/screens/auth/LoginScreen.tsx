@@ -30,6 +30,7 @@ import {
   biometricMethodKey,
   clearSavedLogin,
   getBiometricKind,
+  takeAutoPrompt,
   getSavedLogin,
   type BiometricKind,
   type SavedLogin,
@@ -104,7 +105,7 @@ export default function LoginScreen({ navigation }: Props) {
       }
     } catch (error: any) {
       const status = error?.status ?? error?.response?.status;
-      if (status === 400 || status === 401 || status === 403) await forgetSavedLogin();
+      if (status === 400 || status === 401) await forgetSavedLogin();
     } finally {
       biometricBusy.current = false;
       setBiometricLoading(false);
@@ -119,7 +120,7 @@ export default function LoginScreen({ navigation }: Props) {
       if (!active || !kind || !saved) return;
       setBiometricKind(kind);
       setSavedLogin(saved);
-      handleBiometricLogin(saved);
+      if (takeAutoPrompt()) handleBiometricLogin(saved);
     });
     return () => {
       active = false;

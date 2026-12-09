@@ -29,7 +29,7 @@ import type {
   ExternalSignInResponse,
 } from '../types/auth.types';
 import { EXTERNAL_ERROR_CODE, EXTERNAL_OUTCOME, isExternalOutcome } from '../types/auth.types';
-import { clearSavedLogin, rememberPasswordLogin } from '../services/auth/biometricLogin';
+import { clearSavedLogin, rememberPasswordLogin, suppressAutoPrompt } from '../services/auth/biometricLogin';
 
 interface AuthState {
   user: User | null;
@@ -540,6 +540,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   },
 
   logout: async () => {
+    suppressAutoPrompt();
     // Kicked off first so it reads the stored push token before the cleanup runs.
     unregisterPushNotifications(get().token).catch(() => {});
     await clearSession({ removePushToken: false });

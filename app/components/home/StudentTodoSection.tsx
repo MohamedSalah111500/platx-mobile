@@ -42,6 +42,7 @@ type Result = {
   color: string;
   label: string;
   openable: boolean;
+  at: number;
 };
 
 interface StudentTodoSectionProps {
@@ -169,6 +170,7 @@ export function StudentTodoSection({
         color: pending ? theme.colors.warning : passed ? theme.colors.success : theme.colors.danger,
         label: pending ? t('myExams.pending') : passed ? t('myExams.passed') : t('myExams.failed'),
         openable: !pending,
+        at: validDate(item.examDate)?.getTime() ?? 0,
       };
     });
     const homeworkResults = homework
@@ -182,8 +184,9 @@ export function StudentTodoSection({
         color: theme.colors.success,
         label: t('homework.graded'),
         openable: true,
+        at: validDate(h.dueDate)?.getTime() ?? 0,
       }));
-    return [...examResults, ...homeworkResults].slice(0, MAX_RESULTS);
+    return [...examResults, ...homeworkResults].sort((a, b) => b.at - a.at).slice(0, MAX_RESULTS);
   }, [history, homework, theme, t]);
 
   const styles = useMemo(

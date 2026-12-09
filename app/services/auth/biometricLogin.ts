@@ -12,6 +12,17 @@ const PREFERENCE_KEY = 'platx.biometricPreference';
 type Preference = 'declined' | 'wanted';
 
 let candidate: SavedLogin | null = null;
+let autoPromptAllowed = true;
+
+export function takeAutoPrompt(): boolean {
+  const allowed = autoPromptAllowed;
+  autoPromptAllowed = false;
+  return allowed;
+}
+
+export function suppressAutoPrompt() {
+  autoPromptAllowed = false;
+}
 
 export async function getBiometricKind(): Promise<BiometricKind | null> {
   try {
@@ -75,6 +86,7 @@ export async function resolveCandidate(): Promise<{ action: CandidateAction; log
   if (!login) return { action: 'none', login: null };
   const [saved, kind, preference] = await Promise.all([getSavedLogin(), getBiometricKind(), getPreference()]);
   if (!kind) return { action: 'none', login: null };
+  if (saved && saved.userName.toLowerCase() !== login.userName.toLowerCase()) return { action: 'offer', login };
   if (saved || preference === 'wanted') {
     await saveLogin(login);
     return { action: preference === 'wanted' && !saved ? 'saved' : 'none', login };
