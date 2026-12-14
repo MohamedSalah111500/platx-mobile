@@ -472,7 +472,14 @@
     "viewsRemaining": "Views left: {{count}}",
     "viewsExhaustedTitle": "No views left",
     "viewsExhaustedBody": "You've used all the views of this lesson from your session attendance. Contact your teacher if you need to watch it again.",
-    "viewsLast": "This is your last view of this lesson"
+    "viewsLast": "This is your last view of this lesson",
+    "courseViewsRemaining": "Views left for this lesson: {{count}} of {{limit}}",
+    "courseViewsExhaustedTitle": "No views left for this lesson",
+    "courseViewsExhaustedBody": "You've watched this lesson the allowed number of times ({{limit}}). Contact your teacher if you need to watch it again.",
+    "viewOpenUntil": "this view stays open until {{time}}",
+    "startViewTitle": "Start watching this lesson",
+    "startViewHint": "Starting counts one view. You can come back to the lesson within {{hours}} hours without using another view.",
+    "startViewAction": "Start watching"
   },
   "liveRecordings": {
     "title": "Live recordings",

@@ -83,6 +83,11 @@ export interface Lesson {
   linkUrl?: string | null;
   openInNewTab?: boolean;
   embedUrl?: string | null;
+  remainingViews?: number | null;
+  viewLimit?: number | null;
+  viewOpenUntil?: string | null;
+  viewStartRequired?: boolean;
+  viewsExhausted?: boolean;
 }
 
 export interface Enrollment {

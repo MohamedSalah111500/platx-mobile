@@ -251,7 +251,8 @@ export const COURSE_SECTION_URLS = {
 
 // Course lesson endpoints
 export const COURSE_LESSON_URLS = {
-  GET_LESSON_VIDEO: (lessonId: number) => `${BASE}api/CourseLesson/CheckForStudent/${lessonId}`,
+  GET_LESSON_VIDEO: (lessonId: number, peek = false) =>
+    `${BASE}api/CourseLesson/CheckForStudent/${lessonId}${peek ? '?peek=true' : ''}`,
   ADMIN_SINGLE: (id: number) => `${BASE}api/CourseLesson/Admin/Lesson/${id}`,
   CREATE: `${BASE}api/CourseLesson`,
   SINGLE: (id: number) => `${BASE}api/CourseLesson/${id}`,

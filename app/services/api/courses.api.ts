@@ -183,9 +183,9 @@ export const coursesApi = {
     return [];
   },
 
-  getLessonVideo: async (lessonId: number): Promise<Lesson> => {
+  getLessonVideo: async (lessonId: number, peek = false): Promise<Lesson> => {
     const { data } = await apiClient.get<Lesson>(
-      COURSE_LESSON_URLS.GET_LESSON_VIDEO(lessonId)
+      COURSE_LESSON_URLS.GET_LESSON_VIDEO(lessonId, peek)
     );
     return data;
   },

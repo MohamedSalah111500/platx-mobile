@@ -37,6 +37,7 @@ import { useRTL } from '../../i18n/RTLProvider';
 import { useSound } from '../../hooks/useSound';
 import LessonQuiz from './LessonQuiz';
 import { contentFrame } from '../../utils/responsive';
+import { formatClockTime, parseServerDate } from '../../utils/dateLocale';
 import { PDF_MIME, ProtectedDocumentViewer, canPreviewProtected } from '../../components/course/ProtectedDocumentViewer';
 
 import { BackButton } from '../../components/ui/BackButton';
@@ -97,6 +98,8 @@ function pickFileName(disposition: string | undefined, id: number, mimeType: str
   return `${base || `lesson-file-${id}`}.${ext.toLowerCase()}`;
 }
 
+const VIEW_WINDOW_HOURS = 2;
+
 export default function LessonPlayerScreen({ navigation, route }: Props) {
   // Completion/enrollment come from CourseDetail's section data: CheckForStudent
   // never fills IsCompleated, and the complete endpoint is a toggle.
@@ -119,6 +122,7 @@ export default function LessonPlayerScreen({ navigation, route }: Props) {
   const [localFile, setLocalFile] = useState<{ uri: string; mimeType: string } | null>(null);
   const [fileBusy, setFileBusy] = useState<'open' | 'download' | null>(null);
   const [protectedDoc, setProtectedDoc] = useState<{ url: string; token: string | null; mimeType: string } | null>(null);
+  const [startingView, setStartingView] = useState(false);
 
   // Block screenshots/screen recording while a lesson video is open, to protect
   // paid course content from being captured.
@@ -143,7 +147,7 @@ export default function LessonPlayerScreen({ navigation, route }: Props) {
       setError(null);
       setLoading(true);
       const [data, course] = await Promise.all([
-        coursesApi.getLessonVideo(lessonId),
+        coursesApi.getLessonVideo(lessonId, isStudent),
         courseId ? coursesApi.getOnlineCourseSingle(courseId).catch(() => null) : Promise.resolve(null),
       ]);
 
@@ -166,6 +170,24 @@ export default function LessonPlayerScreen({ navigation, route }: Props) {
       setError(msg);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const startViewing = async () => {
+    if (startingView) return;
+    setStartingView(true);
+    try {
+      const data = await coursesApi.getLessonVideo(lessonId);
+      setLesson(data);
+      if (data?.type === 2 || data?.type === 4) {
+        try {
+          setAuthToken(await getToken());
+        } catch {}
+      }
+    } catch (err: any) {
+      Alert.alert(t('common.error'), err?.userMessage || t('errors.failedToLoad'));
+    } finally {
+      setStartingView(false);
     }
   };
 
@@ -407,10 +429,13 @@ export default function LessonPlayerScreen({ navigation, route }: Props) {
     );
   }
 
-  const remainingViews: number | null | undefined = (lesson as any)?.remainingViews;
-  const viewsExhausted = isStudent && remainingViews === 0 && (lesson as any)?.isEnrolled !== true && !(lesson as any)?.freePreview;
+  const remainingViews = lesson?.remainingViews;
+  const viewLimit = lesson?.viewLimit ?? null;
+  const viewsExhausted =
+    isStudent && !lesson?.freePreview && (lesson?.viewsExhausted ?? (remainingViews === 0 && lesson?.isEnrolled !== true));
+  const viewStartRequired = isStudent && lesson?.viewStartRequired === true;
 
-  if (lockedAvailability || viewsExhausted) {
+  if (lockedAvailability || viewsExhausted || viewStartRequired) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
         <View style={[styles.header, { backgroundColor: theme.colors.background }]}>
@@ -421,11 +446,41 @@ export default function LessonPlayerScreen({ navigation, route }: Props) {
         <View style={{ padding: 20 }}>
           {lockedAvailability ? (
             <CourseLockedNotice availability={lockedAvailability} />
-          ) : (
+          ) : viewsExhausted ? (
             <View style={[styles.viewsNotice, { backgroundColor: theme.colors.card }]}>
               <Ionicons name="lock-closed" size={28} color={theme.colors.primary} />
-              <Text style={[styles.viewsNoticeTitle, { color: theme.colors.text }]}>{t('lessons.viewsExhaustedTitle')}</Text>
-              <Text style={[styles.metaText, { color: theme.colors.textMuted, textAlign: 'center' }]}>{t('lessons.viewsExhaustedBody')}</Text>
+              <Text style={[styles.viewsNoticeTitle, { color: theme.colors.text }]}>
+                {viewLimit != null ? t('lessons.courseViewsExhaustedTitle') : t('lessons.viewsExhaustedTitle')}
+              </Text>
+              <Text style={[styles.metaText, { color: theme.colors.textMuted, textAlign: 'center' }]}>
+                {viewLimit != null ? t('lessons.courseViewsExhaustedBody', { limit: viewLimit }) : t('lessons.viewsExhaustedBody')}
+              </Text>
+            </View>
+          ) : (
+            <View style={[styles.viewsNotice, { backgroundColor: theme.colors.card }]}>
+              <Ionicons name="play-circle" size={32} color={theme.colors.primary} />
+              <Text style={[styles.viewsNoticeTitle, { color: theme.colors.text }]}>{t('lessons.startViewTitle')}</Text>
+              <Text style={[styles.viewsText, { color: theme.colors.text, textAlign: 'center' }]}>
+                {viewLimit != null
+                  ? t('lessons.courseViewsRemaining', { count: remainingViews ?? 0, limit: viewLimit })
+                  : t('lessons.viewsRemaining', { count: remainingViews ?? 0 })}
+              </Text>
+              <Text style={[styles.metaText, { color: theme.colors.textMuted, textAlign: 'center' }]}>
+                {t('lessons.startViewHint', { hours: VIEW_WINDOW_HOURS })}
+              </Text>
+              <TouchableOpacity
+                style={[styles.retryButton, styles.startViewButton, { backgroundColor: theme.colors.primary, opacity: startingView ? 0.7 : 1 }]}
+                onPress={startViewing}
+                disabled={startingView}
+                activeOpacity={0.85}
+              >
+                {startingView ? (
+                  <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                  <Ionicons name="play" size={18} color="#fff" />
+                )}
+                <Text style={styles.retryText}>{t('lessons.startViewAction')}</Text>
+              </TouchableOpacity>
             </View>
           )}
         </View>
@@ -647,11 +702,18 @@ export default function LessonPlayerScreen({ navigation, route }: Props) {
                 )}
               </View>
 
-              {isStudent && remainingViews != null && (lesson as any)?.isEnrolled === true && (
+              {isStudent && remainingViews != null && lesson.isEnrolled === true && (
                 <View style={styles.metaItem}>
                   <Ionicons name="eye-outline" size={16} color={theme.colors.textMuted} />
-                  <Text style={[styles.viewsText, { color: theme.colors.textMuted }]}>
-                    {remainingViews > 0 ? t('lessons.viewsRemaining', { count: remainingViews }) : t('lessons.viewsLast')}
+                  <Text style={[styles.viewsText, { color: theme.colors.textMuted, flexShrink: 1 }]}>
+                    {remainingViews > 0
+                      ? viewLimit != null
+                        ? t('lessons.courseViewsRemaining', { count: remainingViews, limit: viewLimit })
+                        : t('lessons.viewsRemaining', { count: remainingViews })
+                      : t('lessons.viewsLast')}
+                    {viewLimit != null && lesson.viewOpenUntil
+                      ? ` · ${t('lessons.viewOpenUntil', { time: formatClockTime(parseServerDate(lesson.viewOpenUntil)) })}`
+                      : ''}
                   </Text>
                 </View>
               )}
@@ -736,6 +798,12 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     lineHeight: buttonLineHeight(14),
     includeFontPadding: false,
+  },
+  startViewButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 6,
   },
   viewsNoticeTitle: {
     fontSize: 17,
