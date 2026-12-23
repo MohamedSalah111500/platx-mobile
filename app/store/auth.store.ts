@@ -8,6 +8,7 @@ import { setInMemoryToken, setOnUnauthorized } from '../services/api/client';
 import { signalRService } from '../services/realtime/signalr.service';
 import { unregisterPushNotifications } from '../services/realtime/pushNotifications';
 import { extractNumericId, extractTenantDomain } from '../utils/jwt';
+import { saveAuthToken, readAuthToken, clearAuthToken } from '../services/storage/token.storage';
 import { toModulePermissions } from '../utils/modulePermissions';
 import type { ModulePermission } from '../types/people.types';
 import { logger } from '../services/logger';
@@ -196,6 +197,12 @@ function resolveLogoUrl(logoUrl?: string | null): string | null {
   return `${API_CONFIG.BASE_URL}${logoUrl.startsWith('/') ? logoUrl.slice(1) : logoUrl}`;
 }
 
+// The Bearer token lives in SecureStore, never in the plaintext user blob.
+function persistableUser(user: User): object {
+  const { token: _token, ...rest } = user as User & { token?: string };
+  return rest;
+}
+
 const DELETE_ACCOUNT_ATTEMPTS = 2;
 
 const LOGGED_OUT_STATE: Partial<AuthState> = {
@@ -224,7 +231,6 @@ async function clearSession(options: { removePushToken: boolean }) {
   useNotificationsStore.getState().clear();
   usePlatformAccessStore.getState().clear();
   const keys: string[] = [
-    STORAGE_KEYS.AUTH_TOKEN,
     STORAGE_KEYS.CURRENT_USER,
     STORAGE_KEYS.USER_ROLES,
     STORAGE_KEYS.DOMAIN,
@@ -232,6 +238,7 @@ async function clearSession(options: { removePushToken: boolean }) {
     STORAGE_KEYS.TENANT_LOGO,
     STORAGE_KEYS.TENANT_COLOR,
   ];
+  await clearAuthToken();
   // Normal logout lets unregisterPushNotifications() read + remove it itself.
   // A forced logout can't unregister (token is dead), but the stored push token
   // must go or the next user's login skips backend registration.
@@ -264,8 +271,8 @@ async function persistAndSetAuth(
   // in-memory token; restore it so expiry handling keeps working.
   setInMemoryToken(token);
 
-  await AsyncStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, token);
-  await AsyncStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(user));
+  await saveAuthToken(token);
+  await AsyncStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(persistableUser(user)));
   await AsyncStorage.setItem(STORAGE_KEYS.USER_ROLES, JSON.stringify(user.roles));
   if (domain) {
     await AsyncStorage.setItem(STORAGE_KEYS.DOMAIN, domain);
@@ -625,8 +632,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
 
   restoreSession: async () => {
     try {
-      const [tokenStr, userStr, domainStr, tenantNameStr, tenantLogoStr, tenantColorStr] = await AsyncStorage.multiGet([
-        STORAGE_KEYS.AUTH_TOKEN,
+      const [userStr, domainStr, tenantNameStr, tenantLogoStr, tenantColorStr] = await AsyncStorage.multiGet([
         STORAGE_KEYS.CURRENT_USER,
         STORAGE_KEYS.DOMAIN,
         STORAGE_KEYS.TENANT_NAME,
@@ -634,8 +640,13 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         STORAGE_KEYS.TENANT_COLOR,
       ]);
 
-      const token = tokenStr[1];
       const userData = userStr[1];
+      let token = await readAuthToken();
+      if (!token && userData) {
+        try {
+          token = JSON.parse(userData)?.token ?? null;
+        } catch {}
+      }
       const domain = domainStr[1];
       const tenantName = tenantNameStr[1];
       const tenantLogo = tenantLogoStr[1];
@@ -663,6 +674,8 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
             user = { ...user, studentId: resolved };
           }
         }
+        await saveAuthToken(token);
+        user = { ...user, token };
         setInMemoryToken(token);
         set({
           user,
@@ -675,6 +688,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
           tenantColor: tenantColor || null,
           showWelcome: false,
         });
+        AsyncStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(persistableUser(user))).catch(() => {});
         // Fire-and-forget: correct a stale/missing studentId from the server
         // without blocking startup (see resolveStudentId).
         const restoredUser = user;
@@ -685,7 +699,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
             if (get().token !== token) return;
             if (fixed !== restoredUser) {
               set({ user: fixed });
-              AsyncStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(fixed)).catch(() => {});
+              AsyncStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(persistableUser(fixed))).catch(() => {});
             }
           })
           .catch(() => {});
@@ -717,7 +731,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
 
     const user: User = { ...current, profileImage: url ?? undefined };
     set({ user });
-    await AsyncStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(user));
+    await AsyncStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(persistableUser(user)));
   },
 
   setModulePermissions: async (permissions: ModulePermission[]) => {
@@ -726,7 +740,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
 
     const user: User = { ...current, modulePermissions: permissions };
     set({ user });
-    await AsyncStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(user));
+    await AsyncStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(persistableUser(user)));
   },
 }));
 

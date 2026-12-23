@@ -7,6 +7,7 @@ import { STORAGE_KEYS } from '../../config';
 import { notificationsApi } from '../api/notifications.api';
 import { getUserRole } from '../../utils/permissions';
 import { getNotificationOwnerId } from '../../store/notifications.store';
+import { readAuthToken } from '../storage/token.storage';
 import i18n from '../../i18n/i18n.config';
 
 const BACKGROUND_NOTIFICATION_TASK = 'background-notification-check';
@@ -23,7 +24,8 @@ try {
       if (!userData) return BackgroundFetch.BackgroundFetchResult.NoData;
 
       const user = JSON.parse(userData);
-      if (!user?.token) return BackgroundFetch.BackgroundFetchResult.NoData;
+      const token = user?.token ?? (await readAuthToken());
+      if (!token) return BackgroundFetch.BackgroundFetchResult.NoData;
 
       const role = getUserRole(Array.isArray(user.roles) ? user.roles : []);
       const ownerId = getNotificationOwnerId(role, user);

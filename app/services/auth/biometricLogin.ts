@@ -100,7 +100,7 @@ export async function authenticate(promptMessage: string, cancelLabel: string): 
     const result = await LocalAuthentication.authenticateAsync({
       promptMessage,
       cancelLabel,
-      disableDeviceFallback: false,
+      disableDeviceFallback: true,
     });
     return result.success;
   } catch {

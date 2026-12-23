@@ -23,6 +23,7 @@
     "android": {
       "package": "com.platx.platform",
       "versionCode": 58,
+      "allowBackup": false,
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",

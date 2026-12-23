@@ -1,24 +1,23 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { STORAGE_KEYS } from '../../config';
+import { saveAuthToken, readAuthToken, clearAuthToken } from './token.storage';
 
-// Storage abstraction layer
-// Uses AsyncStorage by default. When expo-secure-store is installed,
-// replace with SecureStore for sensitive data (tokens).
 export const secureStorage = {
   async saveToken(token: string): Promise<void> {
-    await AsyncStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, token);
+    await saveAuthToken(token);
   },
 
   async getToken(): Promise<string | null> {
-    return await AsyncStorage.getItem(STORAGE_KEYS.AUTH_TOKEN);
+    return await readAuthToken();
   },
 
   async removeToken(): Promise<void> {
-    await AsyncStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
+    await clearAuthToken();
   },
 
   async saveUserData(user: object): Promise<void> {
-    await AsyncStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(user));
+    const { token: _token, ...rest } = user as { token?: unknown };
+    await AsyncStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(rest));
   },
 
   async getUserData<T>(): Promise<T | null> {
@@ -31,8 +30,8 @@ export const secureStorage = {
   },
 
   async clearAll(): Promise<void> {
+    await clearAuthToken();
     await AsyncStorage.multiRemove([
-      STORAGE_KEYS.AUTH_TOKEN,
       STORAGE_KEYS.CURRENT_USER,
       STORAGE_KEYS.USER_ROLES,
     ]);

@@ -121,7 +121,7 @@ export default function LessonPlayerScreen({ navigation, route }: Props) {
   // Attachment downloaded into the app cache (authenticated), reused by open/download.
   const [localFile, setLocalFile] = useState<{ uri: string; mimeType: string } | null>(null);
   const [fileBusy, setFileBusy] = useState<'open' | 'download' | null>(null);
-  const [protectedDoc, setProtectedDoc] = useState<{ url: string; token: string | null; mimeType: string } | null>(null);
+  const [protectedDoc, setProtectedDoc] = useState<{ base64: string; mimeType: string } | null>(null);
   const [startingView, setStartingView] = useState(false);
 
   // Block screenshots/screen recording while a lesson video is open, to protect
@@ -279,8 +279,18 @@ export default function LessonPlayerScreen({ navigation, route }: Props) {
     setFileBusy('open');
     try {
       const token = authToken ?? (await getToken().catch(() => null));
-      setProtectedDoc({ url: await protectedSource(attachmentId), token, mimeType });
+      const sourceUrl = await protectedSource(attachmentId);
+      const tmpUri = `${FileSystem.cacheDirectory}view-${attachmentId}.bin`;
+      const res = await FileSystem.downloadAsync(sourceUrl, tmpUri, {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+      if (res.status < 200 || res.status >= 300) throw new Error(`HTTP ${res.status}`);
+      const base64 = await FileSystem.readAsStringAsync(tmpUri, { encoding: FileSystem.EncodingType.Base64 });
+      await FileSystem.deleteAsync(tmpUri, { idempotent: true }).catch(() => {});
+      setProtectedDoc({ base64, mimeType });
       setDocViewerOpen(true);
+    } catch {
+      Alert.alert(t('common.info'), t('lessons.downloadFailed'));
     } finally {
       setFileBusy(null);
     }
@@ -759,8 +769,7 @@ export default function LessonPlayerScreen({ navigation, route }: Props) {
           </View>
           {protectedDoc ? (
             <ProtectedDocumentViewer
-              url={protectedDoc.url}
-              token={protectedDoc.token}
+              base64={protectedDoc.base64}
               mimeType={protectedDoc.mimeType}
               failedText={t('lessons.downloadFailed')}
             />

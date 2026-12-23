@@ -2,6 +2,7 @@ import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from 'ax
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_CONFIG, STORAGE_KEYS, API_TIMEOUT } from '@config/index';
 import { getDeviceHeaders } from '../storage/device.identity';
+import { readAuthToken, clearAuthToken } from '../storage/token.storage';
 import i18n from '../../i18n/i18n.config';
 
 declare module 'axios' {
@@ -46,12 +47,14 @@ export const getToken = async (): Promise<string | null> => {
   if (parentMode) return null;
 
   try {
+    const stored = await readAuthToken();
+    if (stored) return stored;
     const userData = await AsyncStorage.getItem(STORAGE_KEYS.CURRENT_USER);
     if (userData) {
       const user = JSON.parse(userData);
       return user?.token || null;
     }
-    return await AsyncStorage.getItem(STORAGE_KEYS.AUTH_TOKEN);
+    return null;
   } catch {
     return null;
   }
@@ -129,8 +132,8 @@ apiClient.interceptors.response.use(
       // concurrent 401s don't re-trigger; the auth store's callback does the full
       // storage/state cleanup shared with normal logout.
       setInMemoryToken(null);
+      await clearAuthToken();
       await AsyncStorage.multiRemove([
-        STORAGE_KEYS.AUTH_TOKEN,
         STORAGE_KEYS.CURRENT_USER,
         STORAGE_KEYS.USER_ROLES,
       ]);

@@ -25,16 +25,15 @@ canvas,img{display:block;max-width:100%;background:#fff;pointer-events:none}
 <div id="pages"></div>
 <script>
 function post(type){window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(type)}
-window.openImage=function(url,headers){
-  fetch(url,{headers:headers}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){
-    var img=document.createElement('img');img.onload=function(){post('ready')};img.onerror=function(){post('failed')};
-    img.src=URL.createObjectURL(b);document.getElementById('pages').appendChild(img);
-  }).catch(function(){post('failed')});
+function b64ToBytes(b64){var bin=atob(b64),len=bin.length,bytes=new Uint8Array(len);for(var i=0;i<len;i++)bytes[i]=bin.charCodeAt(i);return bytes}
+window.openImage=function(dataUri){
+  var img=document.createElement('img');img.onload=function(){post('ready')};img.onerror=function(){post('failed')};
+  img.src=dataUri;document.getElementById('pages').appendChild(img);
 };
-window.openPdf=function(url,headers){
+window.openPdf=function(b64){
   try{
     pdfjsLib.GlobalWorkerOptions.workerSrc='${PDFJS_PATH}pdf.worker.min.js';
-    pdfjsLib.getDocument({url:url,httpHeaders:headers,disableRange:true,disableStream:true,disableAutoFetch:true}).promise.then(function(pdf){
+    pdfjsLib.getDocument({data:b64ToBytes(b64),disableRange:true,disableStream:true,disableAutoFetch:true,isEvalSupported:false}).promise.then(function(pdf){
       var host=document.getElementById('pages'),width=host.clientWidth-16,ratio=Math.min(window.devicePixelRatio||1,2);
       var io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);draw(e.target)}})},{rootMargin:'800px 0px'});
       function draw(slot){pdf.getPage(Number(slot.dataset.page)).then(function(page){
@@ -54,22 +53,24 @@ post('loaded');
 </script></body></html>`;
 
 interface Props {
-  url: string;
-  token: string | null;
+  base64: string;
   mimeType: string;
   failedText: string;
 }
 
-export function ProtectedDocumentViewer({ url, token, mimeType, failedText }: Props) {
+export function ProtectedDocumentViewer({ base64, mimeType, failedText }: Props) {
   const webRef = useRef<WebView>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
 
   const onMessage = (event: { nativeEvent: { data: string } }) => {
     const type = event.nativeEvent.data;
     if (type === 'loaded') {
-      const headers = JSON.stringify(token ? { Authorization: `Bearer ${token}` } : {});
-      const opener = mimeType === PDF_MIME ? 'openPdf' : 'openImage';
-      webRef.current?.injectJavaScript(`window.${opener}(${JSON.stringify(url)},${headers});true;`);
+      if (mimeType === PDF_MIME) {
+        webRef.current?.injectJavaScript(`window.openPdf(${JSON.stringify(base64)});true;`);
+      } else {
+        const dataUri = `data:${mimeType};base64,${base64}`;
+        webRef.current?.injectJavaScript(`window.openImage(${JSON.stringify(dataUri)});true;`);
+      }
     } else if (type === 'ready' || type === 'failed') {
       setState(type);
     }

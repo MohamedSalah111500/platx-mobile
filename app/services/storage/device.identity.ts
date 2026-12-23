@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import * as Application from 'expo-application';
+import * as Crypto from 'expo-crypto';
 import Constants from 'expo-constants';
 import { getAppVersion } from '../../utils/version';
 
@@ -51,8 +52,12 @@ async function writeStored(deviceId: string): Promise<void> {
 }
 
 function randomId(): string {
-  const segment = () => Math.random().toString(16).slice(2, 10);
-  return `${Date.now().toString(16)}${segment()}${segment()}`;
+  try {
+    return Crypto.randomUUID().replace(/-/g, '');
+  } catch {
+    const segment = () => Math.random().toString(16).slice(2, 10);
+    return `${Date.now().toString(16)}${segment()}${segment()}`;
+  }
 }
 
 /**
